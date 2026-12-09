@@ -15,6 +15,7 @@ export * from './api';
 export * from './api-error';
 export * from './config';
 export * from './http';
+export * from './id';
 export * from './session';
 export * from './storage';
 export * from './types';

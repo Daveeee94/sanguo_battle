@@ -67,8 +67,43 @@ describe('T-10 · 游客登录与会话（AC-001 / AC-002）', () => {
     expect(balances.find((b) => b.assetId === 'stamina')?.balance).toBe(120);
   });
 
-  it('同 deviceId 重复登录返回同一账号且不新建（幂等）', async () => {
-    const d = device();
+  /**
+   * ADR-033：演示资源模式。
+   *
+   * 这条用例的意义不只是「开了会给资源」，更是钉住**开关的判定顺序**：
+   * 测试环境默认关闭（否则上面那些付费经济的断言全会被免费资源冲掉），
+   * 只有显式 `DEMO_UNLIMITED=1` 才打开。
+   */
+  it('ADR-033 演示资源模式：显式开启后资源补到下限，且不会把高余额改小', async () => {
+    const previous = process.env.DEMO_UNLIMITED;
+    process.env.DEMO_UNLIMITED = '1';
+    try {
+      const s = await account.createGuestSession({ deviceId: device(), clientVersion: '0.1.0' });
+
+      const start = await wallet.getBalances(s.playerId);
+      expect(start.find((b) => b.assetId === 'recruit_ticket')?.balance).toBe(999);
+      expect(start.find((b) => b.assetId === 'stamina')?.balance).toBe(9_999);
+
+      // 花掉一部分后再登录：补回下限，不是加满也不是清空
+      await wallet.change({
+        playerId: s.playerId,
+        txnId: `demo-floor-${ulid()}`,
+        reason: 'gacha',
+        lines: [{ assetId: 'recruit_ticket', delta: -900 }],
+      });
+      const spent = await wallet.getBalances(s.playerId);
+      expect(spent.find((b) => b.assetId === 'recruit_ticket')?.balance).toBe(99);
+
+      await wallet.ensureDemoFloor(s.playerId);
+      const refilled = await wallet.getBalances(s.playerId);
+      expect(refilled.find((b) => b.assetId === 'recruit_ticket')?.balance).toBe(999);
+    } finally {
+      if (previous === undefined) delete process.env.DEMO_UNLIMITED;
+      else process.env.DEMO_UNLIMITED = previous;
+    }
+  });
+
+  it('同 deviceId 重复登录返回同一账号且不新建（幂等）', async () => {    const d = device();
     const a = await account.createGuestSession({ deviceId: d, clientVersion: '0.1.0' });
     const b = await account.createGuestSession({ deviceId: d, clientVersion: '0.1.0' });
     expect(b.accountId).toBe(a.accountId);

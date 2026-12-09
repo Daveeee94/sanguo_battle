@@ -38,6 +38,49 @@ export const INITIAL_ASSETS: ReadonlyArray<{ assetId: AssetId; balance: number }
   { assetId: 'merit', balance: 0 },
 ];
 
+/**
+ * Demo 演示账号的资源底线（ADR-033）。
+ *
+ * 为什么需要它：十连招募只出**不同**武将，10 张券实测只能凑到 5 人，
+ * 而战斗核心按 PRD 要求 6v6 —— 新号永远点不通「出征」。
+ * 演示阶段把资源补到够用，让第一次登录就能打到一场完整的仗。
+ *
+ * 这不是「无限」而是「补到下限」：玩家花掉的会在下次登录补回，
+ * 已有余额高于下限的不动，所以资源流水仍然会计数、仍然可审计。
+ */
+export const DEMO_ASSET_FLOOR: ReadonlyArray<{ assetId: AssetId; balance: number }> = [
+  { assetId: 'gold', balance: 999_999 },
+  { assetId: 'yuanbao', balance: 9_999 },
+  { assetId: 'stamina', balance: 9_999 },
+  { assetId: 'recruit_ticket', balance: 999 },
+  { assetId: 'subdue_kit', balance: 99 },
+  { assetId: 'hero_soul', balance: 99_999 },
+  { assetId: 'merit', balance: 99_999 },
+];
+
+/**
+ * 是否启用演示资源底线。
+ *
+ * 判定顺序写死，避免「测试环境被动拿到免费资源」这种最难查的失败：
+ *   1. `DEMO_UNLIMITED=1` → 开（显式要求）
+ *   2. `DEMO_UNLIMITED=0` → 关
+ *   3. 否则：开发环境开、**测试与生产关**
+ *
+ * 为什么测试必须关：T-10/T-11/T-14/T-15 断言的就是「初始 120 军令、10 张券」
+ * 和「资产不足要整体拒绝」。演示资源一旦渗进测试，这些用例会成片变红，
+ * 而它们在测的是真实的付费经济，不能为了演示而放宽。
+ *
+ * ⚠️ 上线前必须设 `NODE_ENV=production`：否则玩家会拿到免费资源。
+ * 启动时会打一行 warn 提示当前处于演示资源模式。
+ */
+export function demoResourcesEnabled(): boolean {
+  const explicit = process.env.DEMO_UNLIMITED;
+  if (explicit === '1') return true;
+  if (explicit === '0') return false;
+  const env = process.env.NODE_ENV;
+  return env !== 'production' && env !== 'test';
+}
+
 export class WalletService {
   constructor(private readonly prisma: PrismaClient) {}
 
@@ -54,6 +97,35 @@ export class WalletService {
           assetId: a.assetId,
           balance: BigInt(a.balance),
         },
+      });
+    }
+  }
+
+  /**
+   * 把演示账号的资源补到下限（ADR-033）。演示模式关闭时是空操作。
+   *
+   * 只「补到下限」而不是「给到上限」：玩家已经花掉的会在下次登录补回，
+   * 已有余额高于下限的一分不动。这样资源流水照样计数，账面仍然可审计。
+   */
+  async ensureDemoFloor(playerId: string, tx?: PrismaClient): Promise<void> {
+    if (!demoResourcesEnabled()) return;
+    const db = tx ?? this.prisma;
+
+    for (const a of DEMO_ASSET_FLOOR) {
+      await db.wallet.upsert({
+        where: { playerId_assetId: { playerId, assetId: a.assetId } },
+        update: {},
+        create: {
+          id: newUlid(),
+          playerId,
+          assetId: a.assetId,
+          balance: BigInt(a.balance),
+        },
+      });
+      // 用 updateMany 而不是写死 set：只在低于下限时才动，避免把玩家的余额改小
+      await db.wallet.updateMany({
+        where: { playerId, assetId: a.assetId, balance: { lt: BigInt(a.balance) } },
+        data: { balance: BigInt(a.balance) },
       });
     }
   }

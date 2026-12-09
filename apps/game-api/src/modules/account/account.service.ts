@@ -43,6 +43,8 @@ export class AccountService {
           where: { id: existing.id },
           data: { lastLoginAt: new Date() },
         });
+        // 演示账号每次登录都补资源（ADR-033）：否则打过几场就再也出不了征
+        await this.wallet.ensureDemoFloor(player.id);
         return {
           accountId: existing.id,
           playerId: player.id,
@@ -64,6 +66,8 @@ export class AccountService {
         data: { id: playerId, accountId, nickname: '主公', level: 1, guideStep: 0 },
       });
       await this.wallet.ensureWallets(playerId, tx as unknown as PrismaClient);
+      // 建号即补演示资源（ADR-033）：新号要能凑齐 6 人打完一整场
+      await this.wallet.ensureDemoFloor(playerId, tx as unknown as PrismaClient);
     });
 
     return {

@@ -23,7 +23,8 @@
     "content:build": "tsx tools/content-pipeline/src/cli.ts build content content/dist",
     "content:verify": "tsx tools/content-pipeline/src/cli.ts verify content",
     "sim:battle": "node tools/simulator/dist/cli.js",
-    "dev:api": "tsx apps/game-api/src/main.ts"
+    "dev:api": "tsx apps/game-api/src/main.ts",
+    "typecheck:client": "tsc --noEmit -p apps/web-game/tsconfig.json"
   },
   "devDependencies": {
     "@types/node": "22.10.2",

@@ -9,10 +9,12 @@
   // 编辑器打开工程后这些声明文件会自动出现，IDE 的 cc 提示恢复正常；
   // 没有 temp 时只是少一份提示，不报错，更不会阻断测试。
   "compilerOptions": {
-    "target": "ES2015",
-    "module": "ES2015",
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM"],
+    "module": "ES2020",
     "moduleResolution": "node",
-    "strict": false,
+    "strict": true,
+    "noUnusedLocals": true,
     "experimentalDecorators": true,
     "isolatedModules": true,
     "noEmit": true,

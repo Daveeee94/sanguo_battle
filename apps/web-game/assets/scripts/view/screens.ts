@@ -29,6 +29,19 @@ export interface ScreenHandlers {
   onOpenCodex: () => void;
   onBackToCity: () => void;
   onRetryConnect: () => void;
+  /** 整军：招募 + 上阵（第一次出征前的必要步骤） */
+  onPrepareArmy: () => void;
+  /** 出征：开战并进入战斗页 */
+  onSortie: () => void;
+}
+
+/** 出征前的队伍状态，主城据此决定给哪个按钮 */
+export interface ArmyStatus {
+  ready: boolean;
+  label: string;
+  /** 按钮上的补充说明（消耗、失败原因等） */
+  detail?: string;
+  busy: boolean;
 }
 
 function designSize(parent: Node): { width: number; height: number } {
@@ -96,7 +109,12 @@ export function buildBootScreen(parent: Node, handlers: ScreenHandlers, boot: Bo
   return page;
 }
 
-export function buildMainCityScreen(parent: Node, handlers: ScreenHandlers, boot: BootStatus): Node {
+export function buildMainCityScreen(
+  parent: Node,
+  handlers: ScreenHandlers,
+  boot: BootStatus,
+  army: ArmyStatus,
+): Node {
   const page = shell(parent, '主城', '页面栈的根：ESC 不该把它关掉');
 
   const who = uiLabel(boot.detail ? `已连接 · ${boot.detail}` : '已连接', {
@@ -104,16 +122,55 @@ export function buildMainCityScreen(parent: Node, handlers: ScreenHandlers, boot
     color: PALETTE.dim,
     width: 760,
   });
-  who.setPosition(0, 90, 0);
+  who.setPosition(0, 130, 0);
   page.addChild(who);
 
-  const codex = uiButton('图鉴（试跳转）', handlers.onOpenCodex, { width: 320, height: 72 });
-  codex.setPosition(0, 10, 0);
+  // 队伍状态：这一行是「为什么按钮点不了」的唯一解释，不能省
+  const troop = uiLabel(army.label, {
+    fontSize: 20,
+    color: army.ready ? PALETTE.ally : PALETTE.dim,
+    width: 760,
+  });
+  troop.setPosition(0, 78, 0);
+  page.addChild(troop);
+
+  const sortie = uiButton(
+    '出征 · 第一章',
+    handlers.onSortie,
+    {
+      width: 300,
+      height: 76,
+      fontSize: 26,
+      enabled: army.ready && !army.busy,
+      edge: PALETTE.accent,
+    },
+  );
+  sortie.setPosition(0, 6, 0);
+  page.addChild(sortie);
+
+  if (!army.ready) {
+    // 新号没有任何武将，直接点「出征」只会拿到一句编队未就绪。
+    // 所以先把这一步显式做成按钮，并把消耗写在按钮上——自动替玩家花招贤令是不行的。
+    const prepare = uiButton('整军（十连招募）', handlers.onPrepareArmy, {
+      width: 300,
+      height: 64,
+      fontSize: 22,
+      enabled: !army.busy,
+      edge: PALETTE.shield,
+    });
+    prepare.setPosition(0, -74, 0);
+    page.addChild(prepare);
+  }
+
+  const codex = uiButton('图鉴（试跳转）', handlers.onOpenCodex, { width: 300, height: 60, fontSize: 20 });
+  codex.setPosition(0, army.ready ? -80 : -156, 0);
   page.addChild(codex);
 
-  const note = uiLabel('战斗界面尚未接入（T-36）', { fontSize: 18, color: PALETTE.dim });
-  note.setPosition(0, -80, 0);
-  page.addChild(note);
+  if (army.detail) {
+    const detail = uiLabel(army.detail, { fontSize: 16, color: PALETTE.dim, width: 760 });
+    detail.setPosition(0, -230, 0);
+    page.addChild(detail);
+  }
 
   return page;
 }
