@@ -41,11 +41,13 @@
 
 ## 5. 完成门禁（Definition of Done）
 
-交付任何代码前必须完成（**命令待 `docs/02` 锁定后回填，当前为占位**）：
+交付任何代码前必须完成（命令已由 `docs/06` 定义，可执行）：
 
-- **硬校验**：类型检查 + Lint + 相关单测 —— `[待回填，如 npm run typecheck && npm run lint]`
-- **战斗核心**：Golden 用例 + 双端对拍 —— `[待回填，如 npm run test:battle]`
-- **服务端**：`[待回填，如 npm run test:api]`
+- **硬校验**：`npm run typecheck && npm run lint`
+- **契约与配置**：`npm run test --workspace=@sanguo/contracts && npm run content:verify`
+- **战斗核心**：`npm run test:battle`（Golden）+ `npm run sim:battle -- --count 1000`（双端对拍）
+- **服务端**：`npm run test:api`
+- **水镜**：`npm run test:assistant`（含 Golden Eval 60 条）
 - **客户端视觉**：在 Cocos 编辑器中实际渲染目标界面，核对 Loading / Empty / Error 三态。
   **注意：本机无 Cocos 编辑器，此项必须由人类完成并在回复中确认，AI 不得声称已通过。**
 - **交付汇报**：改动文件清单 + 执行的命令与结果 + 是否有「契约变更提案」
