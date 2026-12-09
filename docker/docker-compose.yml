@@ -1,0 +1,61 @@
+# 《三国陷阵》本地开发依赖
+#
+# 端口分配（避开本机已有服务）：
+#   MySQL  主机 3308 -> 容器 3306   （3306 被本机 mysqld 占用，3307 被 talentos-mysql 占用）
+#   Redis  主机 6379 -> 容器 6379   （空闲）
+#
+# 启动： docker compose -f docker/docker-compose.yml up -d
+# 停止： docker compose -f docker/docker-compose.yml down
+# 清库： docker compose -f docker/docker-compose.yml down -v
+#
+# 注意：compose 的 project name 取自本文件所在目录名，故容器统一以 sanguo- 前缀命名，
+#       避免与同机上其它项目（talentos-*、milvus-*）混淆。
+
+name: sanguo
+
+services:
+  mysql:
+    image: mysql:8.0.40
+    container_name: sanguo-mysql
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+      - --default-authentication-plugin=caching_sha2_password
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: sanguo
+      MYSQL_USER: sanguo
+      MYSQL_PASSWORD: sanguo
+      TZ: UTC
+    ports:
+      - "3308:3306"
+    volumes:
+      - sanguo-mysql-data:/var/lib/mysql
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-usanguo", "-psanguo"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 30s
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: sanguo-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - sanguo-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  sanguo-mysql-data:
+  sanguo-redis-data:
