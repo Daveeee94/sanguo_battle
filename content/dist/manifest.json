@@ -1,6 +1,6 @@
 {
-  "contentVersion": "cfg-2026-12-09.1",
-  "builtAt": "2026-12-09T07:24:45.254Z",
+  "contentVersion": "cfg-2026-12-09.2",
+  "builtAt": "2026-12-09T07:32:29.419Z",
   "files": [
     {
       "path": "heroes.json",
@@ -33,14 +33,19 @@
       "bytes": 506
     },
     {
+      "path": "codex.json",
+      "sha256": "893c364392513607b71571d464dbc658c806feb5ee65a37010fdbc5b0fd3ee7b",
+      "bytes": 2864
+    },
+    {
       "path": "counter-matrix.json",
       "sha256": "3ff1efc723dfbd7b5339dad0b8a179ba6d2c41b28500b279ee5785f91a75f2db",
       "bytes": 781
     },
     {
       "path": "bundle.json",
-      "sha256": "ff2df04d14bc2df27032e294b982c68fb2b9ba7111224e810a8dab90a9b5dee5",
-      "bytes": 12396
+      "sha256": "aca73f85db4bc8c36a6ae33e6eb777838138826db935580436d3c34e3d8ace8c",
+      "bytes": 15430
     }
   ]
 }

@@ -91,6 +91,15 @@ function fixture(): Record<string, unknown> {
         pityThreshold: 60, pityGroupId: 'standard', heroIds: ['guanyu'],
       },
     ],
+    codex: [
+      {
+        entryId: 'guanyu',
+        heroTemplateId: 'guanyu',
+        name: '关羽',
+        historical: { text: '关羽字云长，河东解人也。', source: '三国志·蜀书·关羽传' },
+        romance: { text: '身长九尺，髯长二尺。', source: '三国演义·第一回' },
+      },
+    ],
     counterMatrix: {
       spear: { spear: 1.0, cavalry: 1.5, bow: 0.7, strategy: 1.0, siege: 1.0, exotic: 1.0 },
       cavalry: { spear: 0.7, cavalry: 1.0, bow: 1.5, strategy: 1.0, siege: 1.2, exotic: 1.0 },

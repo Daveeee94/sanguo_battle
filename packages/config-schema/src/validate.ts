@@ -154,7 +154,19 @@ export function validateContent(raw: unknown): ValidateResult {
     }
   });
 
-  // 7) 克制矩阵 36 格必须全在六档内（TC-060）
+  // 7) 图鉴条目必须指向存在的武将，且同一条目不得重复
+  const seenEntries = new Set<string>();
+  bundle.codex.forEach((c, ci) => {
+    if (!heroIds.has(c.heroTemplateId)) {
+      issues.push({ path: `codex[${ci}].heroTemplateId`, message: `武将不存在: ${c.heroTemplateId}` });
+    }
+    if (seenEntries.has(c.entryId)) {
+      issues.push({ path: `codex[${ci}].entryId`, message: `图鉴条目重复: ${c.entryId}` });
+    }
+    seenEntries.add(c.entryId);
+  });
+
+  // 8) 克制矩阵 36 格必须全在六档内（TC-060）
   for (const atk of Object.keys(bundle.counterMatrix) as (keyof typeof bundle.counterMatrix)[]) {
     const row = bundle.counterMatrix[atk];
     for (const def of Object.keys(row) as (keyof typeof row)[]) {

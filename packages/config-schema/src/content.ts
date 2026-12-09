@@ -79,6 +79,23 @@ export const PoolSchema = z.object({
 export type Pool = z.infer<typeof PoolSchema>;
 export const PoolTableSchema = z.array(PoolSchema);
 
+/** 图鉴条目：史与演义双轨，各带出处（AC-024 / AC-026 史实引用的数据源） */
+export const CodexTrackTextSchema = z.object({
+  text: z.string().min(1).max(2000),
+  source: z.string().min(1).max(64),
+});
+
+export const CodexEntrySchema = z.object({
+  entryId: z.string().min(1).max(32),
+  heroTemplateId: z.string().min(1).max(32),
+  name: z.string().min(1).max(16),
+  historical: CodexTrackTextSchema,
+  romance: CodexTrackTextSchema,
+});
+
+export type CodexEntry = z.infer<typeof CodexEntrySchema>;
+export const CodexTableSchema = z.array(CodexEntrySchema);
+
 /** 一个完整配置包。内容侧唯一入口。 */
 export const ContentBundleSchema = z.object({
   /** 配置版本，如 `cfg-2026-12-09.1`；服务端与战斗快照都绑它 */
@@ -89,6 +106,7 @@ export const ContentBundleSchema = z.object({
   stages: StageTableSchema,
   bonds: BondTableSchema,
   pools: PoolTableSchema,
+  codex: CodexTableSchema,
   counterMatrix: CounterMatrixSchema,
 });
 

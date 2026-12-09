@@ -24,6 +24,7 @@ const SRC_FILES = [
   'stages.json',
   'bonds.json',
   'pools.json',
+  'codex.json',
   'counter-matrix.json',
 ] as const;
 

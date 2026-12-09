@@ -1,0 +1,80 @@
+[
+  {
+    "entryId": "guanyu",
+    "heroTemplateId": "guanyu",
+    "name": "关羽",
+    "historical": {
+      "text": "关羽字云长，本字长生，河东解人也。亡命奔涿郡。先主于乡里合徒众，而羽与张飞为之御侮。",
+      "source": "三国志·蜀书·关羽传"
+    },
+    "romance": {
+      "text": "玄德看其人：身长九尺，髯长二尺；面如重枣，唇若涂脂；丹凤眼，卧蚕眉，相貌堂堂，威风凛凛。",
+      "source": "三国演义·第一回"
+    }
+  },
+  {
+    "entryId": "zhaoyun",
+    "heroTemplateId": "zhaoyun",
+    "name": "赵云",
+    "historical": {
+      "text": "赵云字子龙，常山真定人也。本属公孙瓒，瓒遣先主为田楷拒袁绍，云遂随从，为先主主骑。",
+      "source": "三国志·蜀书·赵云传"
+    },
+    "romance": {
+      "text": "那将当先大呼曰：吾乃常山赵子龙也！",
+      "source": "三国演义·第四十一回"
+    }
+  },
+  {
+    "entryId": "zhangfei",
+    "heroTemplateId": "zhangfei",
+    "name": "张飞",
+    "historical": {
+      "text": "张飞字益德，涿郡人也，少与关羽俱事先主。羽年长数岁，飞兄事之。",
+      "source": "三国志·蜀书·张飞传"
+    },
+    "romance": {
+      "text": "飞乃厉声大喝曰：我乃燕人张翼德也！谁敢与我决一死战？声如巨雷。",
+      "source": "三国演义·第四十二回"
+    }
+  },
+  {
+    "entryId": "machao",
+    "heroTemplateId": "machao",
+    "name": "马超",
+    "historical": {
+      "text": "马超字孟起，扶风茂陵人也。父腾，灵帝末与边章、韩遂等俱起事于西州。",
+      "source": "三国志·蜀书·马超传"
+    },
+    "romance": {
+      "text": "只见一人纵马挺枪而出，生得面如冠玉，眼若流星，虎体猿臂，彪腹狼腰。",
+      "source": "三国演义·第五十八回"
+    }
+  },
+  {
+    "entryId": "huangzhong",
+    "heroTemplateId": "huangzhong",
+    "name": "黄忠",
+    "historical": {
+      "text": "黄忠字汉升，南阳人也。荆州牧刘表以为中郎将，与表从子磐共守长沙攸县。",
+      "source": "三国志·蜀书·黄忠传"
+    },
+    "romance": {
+      "text": "忠曰：吾自长沙跟随刘将军，至今未尝少懈。今虽年迈，尚有廉颇之勇。",
+      "source": "三国演义·第七十回"
+    }
+  },
+  {
+    "entryId": "huatuo",
+    "heroTemplateId": "huatuo",
+    "name": "华佗",
+    "historical": {
+      "text": "华佗字元化，沛国谯人也，一名旉。游学徐土，兼通数经。晓养性之术，年且百岁而犹有壮容。",
+      "source": "三国志·魏书·华佗传"
+    },
+    "romance": {
+      "text": "佗曰：此乃弩箭所伤，其中有乌头之药，直透入骨；若不早治，此臂无用矣。",
+      "source": "三国演义·第七十五回"
+    }
+  }
+]

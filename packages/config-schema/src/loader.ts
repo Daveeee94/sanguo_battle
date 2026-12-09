@@ -7,7 +7,7 @@
 
 import type { Arm } from '@sanguo/contracts';
 
-import type { Bond, ContentBundle, Pool } from './content';
+import type { Bond, CodexEntry, ContentBundle, Pool } from './content';
 import type { HeroTemplate } from './hero';
 import type { Skill, StatusDef } from './skill';
 import type { Stage } from './stage';
@@ -27,6 +27,7 @@ export class ConfigStore {
   private readonly stages: Map<string, Stage>;
   private readonly bonds: Map<string, Bond>;
   private readonly pools: Map<string, Pool>;
+  private readonly codex: Map<string, CodexEntry>;
   private readonly counter: ContentBundle['counterMatrix'];
 
   constructor(bundle: ContentBundle) {
@@ -37,6 +38,7 @@ export class ConfigStore {
     this.stages = new Map(bundle.stages.map((s) => [s.id, s]));
     this.bonds = new Map(bundle.bonds.map((b) => [b.id, b]));
     this.pools = new Map(bundle.pools.map((p) => [p.id, p]));
+    this.codex = new Map(bundle.codex.map((c) => [c.entryId, c]));
     this.counter = bundle.counterMatrix;
   }
 
@@ -70,6 +72,11 @@ export class ConfigStore {
     return v;
   }
 
+  /** 全部武将模板，供意图识别与图鉴遍历 */
+  allHeroes(): HeroTemplate[] {
+    return [...this.heroes.values()];
+  }
+
   /** 全部羁绊，供编队界面展示「进度未满」的组合 */
   allBonds(): Bond[] {
     return [...this.bonds.values()];
@@ -78,6 +85,17 @@ export class ConfigStore {
   pool(id: string): Pool {
     const v = this.pools.get(id);
     if (!v) throw new ConfigError(`卡池不存在: ${id}（版本 ${this.version}）`);
+    return v;
+  }
+
+  /** 全部图鉴条目，供检索与图鉴界面 */
+  allCodex(): CodexEntry[] {
+    return [...this.codex.values()];
+  }
+
+  codexEntry(entryId: string): CodexEntry {
+    const v = this.codex.get(entryId);
+    if (!v) throw new ConfigError(`图鉴条目不存在: ${entryId}`);
     return v;
   }
 
