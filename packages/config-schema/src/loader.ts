@@ -104,6 +104,11 @@ export class ConfigStore {
     return this.counter[attacker][defender];
   }
 
+  /** 全部关卡，供地图遍历与解锁判定 */
+  allStages(): Stage[] {
+    return [...this.stages.values()];
+  }
+
   /** 章节内全部关卡，按 order 升序 */
   stagesOfChapter(chapterId: string): Stage[] {
     return [...this.stages.values()]

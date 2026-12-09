@@ -97,26 +97,22 @@ export class AccountService {
     return { accountId: account.id, playerId: player.id };
   }
 
-  /** 主城摘要（一次拿全，减少首屏请求数） */
+  /** 主城摘要（T-17）：一次拿全，减少首屏请求数（NFR-001） */
   async getBootstrap(playerId: string): Promise<BootstrapResponse> {
-    const [player, wallet] = await Promise.all([
+    const [player, wallet, progress] = await Promise.all([
       this.prisma.player.findUnique({ where: { id: playerId } }),
       this.wallet.getBalances(playerId),
+      this.prisma.stageProgress.findMany({ where: { playerId } }),
     ]);
     if (!player) throw new AppError('NOT_FOUND', '玩家不存在');
 
-    const firstStage = this.config.stagesOfChapter('ch1')[0];
-    const cleared = await this.prisma.stageProgress.count({
-      where: { playerId, firstClearAt: { not: null } },
-    });
+    const cleared = new Set(progress.filter((p) => p.firstClearAt !== null).map((p) => p.stageId));
+    const currentStageId = this.currentStageId(cleared);
 
     return {
       player: { id: player.id, nickname: player.nickname, level: player.level, exp: player.exp },
       wallet,
-      stageProgress: {
-        currentStageId: firstStage?.id ?? '',
-        clearedCount: cleared,
-      },
+      stageProgress: { currentStageId, clearedCount: cleared.size },
       entries: {
         arena: process.env.FEATURE_ARENA !== 'false',
         codex: true,
@@ -125,6 +121,18 @@ export class AccountService {
       },
       contentVersion: this.config.version,
     };
+  }
+
+  /** 当前可推进关卡：按章节与序号，第一个「未首通且前置已通」的 */
+  private currentStageId(cleared: Set<string>): string {
+    const stages = [...this.config.allStages()].sort((a, b) =>
+      a.chapterId === b.chapterId ? a.order - b.order : a.chapterId.localeCompare(b.chapterId),
+    );
+    for (const s of stages) {
+      if (cleared.has(s.id)) continue;
+      if (s.unlockAfter.every((d) => cleared.has(d))) return s.id;
+    }
+    return stages[stages.length - 1]?.id ?? '';
   }
 
   /** 递增代际：接管或登出时调用，旧端随即失效 */
