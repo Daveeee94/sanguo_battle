@@ -1,0 +1,8 @@
+{
+  "name": "@sanguo/assistant-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NestJS：水镜先生",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}

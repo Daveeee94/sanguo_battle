@@ -1,0 +1,8 @@
+{
+  "name": "@sanguo/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DTO、错误码与 SSE 事件名，前后端共用",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}

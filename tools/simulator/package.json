@@ -1,0 +1,7 @@
+{
+  "name": "@sanguo/simulator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "双端对拍与关卡通过率模拟",
+  "main": "src/index.ts"
+}

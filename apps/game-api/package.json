@@ -1,0 +1,8 @@
+{
+  "name": "@sanguo/game-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NestJS：玩家事务、关卡、养成、演武",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}

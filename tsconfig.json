@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@sanguo/battle-core": ["packages/battle-core/src/index.ts"],
+      "@sanguo/contracts": ["packages/contracts/src/index.ts"],
+      "@sanguo/config-schema": ["packages/config-schema/src/index.ts"]
+    }
+  },
+  "include": [
+    "packages/*/src/**/*.ts",
+    "apps/game-api/src/**/*.ts",
+    "apps/assistant-api/src/**/*.ts",
+    "tools/*/src/**/*.ts"
+  ],
+  "exclude": ["node_modules", "**/dist/**", "apps/web-game/**"]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "sanguo-battle",
+  "version": "0.1.0",
+  "private": true,
+  "description": "《三国陷阵》垂直切片 Demo（T-01 脚手架）",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/game-api",
+    "apps/assistant-api",
+    "tools/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run --passWithNoTests",
+    "test:api": "vitest run apps/game-api --passWithNoTests",
+    "test:battle": "vitest run packages/battle-core --passWithNoTests",
+    "test:assistant": "vitest run apps/assistant-api --passWithNoTests",
+    "content:build": "node tools/content-pipeline/dist/cli.js build",
+    "content:verify": "node tools/content-pipeline/dist/cli.js verify",
+    "sim:battle": "node tools/simulator/dist/cli.js"
+  },
+  "devDependencies": {
+    "typescript": "5.4.5",
+    "@types/node": "22.10.2",
+    "eslint": "9.17.0",
+    "typescript-eslint": "8.18.1",
+    "vitest": "2.1.8"
+  }
+}

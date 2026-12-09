@@ -1,0 +1,8 @@
+{
+  "name": "@sanguo/battle-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "战斗规则与结算，零引擎零 IO（HR-02）",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}

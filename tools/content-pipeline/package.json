@@ -1,0 +1,7 @@
+{
+  "name": "@sanguo/content-pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "配置表校验与打包",
+  "main": "src/index.ts"
+}
