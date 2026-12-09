@@ -112,7 +112,7 @@
     "wallet": [
       { "assetId": "gold", "balance": 12000 },
       { "assetId": "stamina", "balance": 96 },
-      { "assetId": "recruitTicket", "balance": 10 }
+      { "assetId": "recruit_ticket", "balance": 10 }
     ],
     "stageProgress": { "currentStageId": "ch1_04", "clearedCount": 4 },
     "entries": { "arena": true, "codex": true, "assistant": true, "gacha": true },
@@ -342,7 +342,7 @@
   "ok": true, "code": "OK", "data": {
     "results": [ { "heroTemplateId": "zhangfei", "rarity": "SSR", "isNew": true } ],
     "pity": { "counter": 0, "threshold": 60, "reset": true },
-    "souls": [ { "assetId": "heroSoul", "amount": 30 } ],
+    "souls": [ { "assetId": "hero_soul", "amount": 30 } ],
     "wallet": [ { "assetId": "yuanbao", "balance": 2680 } ]
   },
   "traceId": "..."

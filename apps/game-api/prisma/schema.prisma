@@ -1,0 +1,408 @@
+// 《三国陷阵》数据契约 —— 唯一真理源（docs/00 ADR-012）
+//
+// 规矩：
+//   1. 字段名 camelCase，用 @map 落到数据库 snake_case（ADR-018）
+//   2. 枚举用 String + CHECK 约束，不用 MySQL 原生 ENUM（docs/04 §1）；CHECK 在迁移 SQL 中补齐
+//   3. 主键 char(26) ULID，由应用层生成，数据库不设默认值（ADR-017）
+//   4. 金额与数量一律整数（BigInt / Int），禁止 Decimal（HR-03）
+//   5. 全表必备：id / created_at / updated_at / deleted_at / created_by
+//
+// 对应文档：docs/04-数据模型与存储设计.md §3
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  // 迁移时的影子库：需要建库权限，故用独立账号，不给应用账号开全局权限
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+// ============ 账号与玩家 ============
+
+model Account {
+  id            String    @id @db.Char(26)
+  kind          String    @default("guest") @db.VarChar(16) // guest | bound
+  sessionEpoch  Int       @default(1) @map("session_epoch")
+  lastLoginAt   DateTime? @map("last_login_at") @db.DateTime(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt     DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy     String?   @map("created_by") @db.VarChar(64)
+
+  player Player?
+
+  @@index([kind, createdAt(sort: Desc)], map: "idx_account_kind_created")
+  @@map("account")
+}
+
+model Player {
+  id                   String   @id @db.Char(26)
+  accountId            String   @unique @map("account_id") @db.Char(26)
+  nickname             String   @default("主公") @db.VarChar(32)
+  level                Int      @default(1)
+  exp                  Int      @default(0)
+  guideStep            Int      @default(0) @map("guide_step")
+  assistantPersonalize Boolean  @default(true) @map("assistant_personalize")
+  createdAt            DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt            DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt            DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy            String?  @map("created_by") @db.VarChar(64)
+
+  account              Account                @relation(fields: [accountId], references: [id])
+  heroes               PlayerHero[]
+  formations           Formation[]
+  wallet               Wallet[]
+  ledger               AssetLedger[]
+  pityStates           PityState[]
+  stageProgress        StageProgress[]
+  battles              BattleSession[]
+  defenseSnapshots     ArenaDefenseSnapshot[]
+  arenaRatings         ArenaRating[]
+  codexUnlocks         CodexUnlock[]
+  assistantMessages    AssistantMessage[]
+  assistantUsage       AssistantUsage[]
+
+  @@map("player")
+}
+
+// ============ 武将与编队 ============
+
+model PlayerHero {
+  id             String   @id @db.Char(26)
+  playerId       String   @map("player_id") @db.Char(26)
+  heroTemplateId String   @map("hero_template_id") @db.VarChar(32)
+  level          Int      @default(1)
+  star           Int      @default(1)
+  awaken         Int      @default(0)
+  aptitude       Json     @default("{}")
+  isLocked       Boolean  @default(false) @map("is_locked")
+  createdAt      DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt      DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy      String?  @map("created_by") @db.VarChar(64)
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@index([playerId, level(sort: Desc)], map: "idx_hero_player")
+  @@index([playerId, heroTemplateId], map: "idx_hero_player_template")
+  @@map("player_hero")
+}
+
+model Formation {
+  id            String   @id @db.Char(26)
+  playerId      String   @map("player_id") @db.Char(26)
+  index         Int      @default(0)
+  slots         Json     @default("[]")
+  leaderHeroId  String?  @map("leader_hero_id") @db.Char(26)
+  version       Int      @default(1)
+  createdAt     DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt     DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy     String?  @map("created_by") @db.VarChar(64)
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([playerId, index], map: "uq_formation_player_index")
+  @@map("formation")
+}
+
+// ============ 资产 ============
+
+model Wallet {
+  id        String   @id @db.Char(26)
+  playerId  String   @map("player_id") @db.Char(26)
+  assetId   String   @map("asset_id") @db.VarChar(32)
+  balance   BigInt   @default(0)
+  version   Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy String?  @map("created_by") @db.VarChar(64)
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([playerId, assetId], map: "uq_wallet_player_asset")
+  @@map("wallet")
+}
+
+/// 只允许 INSERT，禁止 UPDATE / DELETE —— 应用层不提供这两个方法
+model AssetLedger {
+  id            String   @id @db.Char(26)
+  playerId      String   @map("player_id") @db.Char(26)
+  txnId         String   @map("txn_id") @db.VarChar(64)
+  lineNo        Int      @default(0) @map("line_no")
+  assetId       String   @map("asset_id") @db.VarChar(32)
+  deltaAmount   BigInt   @map("delta_amount")
+  balanceAfter  BigInt   @map("balance_after")
+  reason        String   @db.VarChar(64)
+  configVersion String?  @map("config_version") @db.VarChar(32)
+  createdAt     DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt     DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy     String?  @map("created_by") @db.VarChar(64)
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([playerId, txnId, lineNo], map: "uq_ledger_txn")
+  @@index([playerId, createdAt(sort: Desc)], map: "idx_ledger_player_time")
+  @@index([reason, createdAt(sort: Desc)], map: "idx_ledger_reason_time")
+  @@map("asset_ledger")
+}
+
+model PityState {
+  id           String   @id @db.Char(26)
+  playerId     String   @map("player_id") @db.Char(26)
+  pityGroupId  String   @map("pity_group_id") @db.VarChar(32)
+  periodId     String   @map("period_id") @db.VarChar(32)
+  counter      Int      @default(0)
+  total        Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt    DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy    String?  @map("created_by") @db.VarChar(64)
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([playerId, pityGroupId, periodId], map: "uq_pity")
+  @@map("pity_state")
+}
+
+// ============ 关卡 ============
+
+model StageProgress {
+  id           String    @id @db.Char(26)
+  playerId     String    @map("player_id") @db.Char(26)
+  stageId      String    @map("stage_id") @db.VarChar(32)
+  stars        Int       @default(0)
+  firstClearAt DateTime? @map("first_clear_at") @db.DateTime(3)
+  clearCount   Int       @default(0) @map("clear_count")
+  failStreak   Int       @default(0) @map("fail_streak")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt    DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy    String?   @map("created_by") @db.VarChar(64)
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([playerId, stageId], map: "uq_stage_player")
+  @@index([playerId, firstClearAt], map: "idx_stage_player_clear")
+  @@map("stage_progress")
+}
+
+// ============ 战斗 ============
+
+model BattleSession {
+  id           String    @id @db.Char(26)
+  playerId     String    @map("player_id") @db.Char(26)
+  stageId      String?   @map("stage_id") @db.VarChar(32)
+  mode         String    @default("story") @db.VarChar(16) // story|elite|arena|guide
+  status       String    @default("active") @db.VarChar(16) // active|result_pending|settled|expired
+  version      Int       @default(0)
+  state        Json
+  stateHash    String    @map("state_hash") @db.Char(64)
+  initSnapshot Json     @map("init_snapshot")
+  rulesVersion String    @map("rules_version") @db.VarChar(32)
+  coreBuild    String    @map("core_build") @db.VarChar(32)
+  seed         String    @db.VarChar(64)
+  rngCursor    Int       @default(0) @map("rng_cursor")
+  lastEventSeq Int       @default(0) @map("last_event_seq")
+  settledAt    DateTime? @map("settled_at") @db.DateTime(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt    DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy    String?   @map("created_by") @db.VarChar(64)
+
+  player     Player            @relation(fields: [playerId], references: [id])
+  commands   BattleCommand[]
+  settlement BattleSettlement?
+
+  @@index([playerId, status], map: "idx_battle_player_status")
+  @@index([status, createdAt], map: "idx_battle_status_created")
+  @@index([stageId, createdAt], map: "idx_battle_stage")
+  @@map("battle_session")
+}
+
+model BattleCommand {
+  id           String   @id @db.Char(26)
+  battleId     String   @map("battle_id") @db.Char(26)
+  seq          Int
+  commandId    String   @map("command_id") @db.VarChar(64)
+  requestHash  String   @map("request_hash") @db.Char(64)
+  payload      Json
+  resultEvents Json     @map("result_events")
+  createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt    DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy    String?  @map("created_by") @db.VarChar(64)
+
+  battle BattleSession @relation(fields: [battleId], references: [id])
+
+  @@unique([battleId, seq], map: "uq_cmd_seq")
+  @@unique([battleId, commandId], map: "uq_cmd_idem")
+  @@map("battle_command")
+}
+
+model BattleSettlement {
+  id           String   @id @db.Char(26)
+  battleId     String   @unique @map("battle_id") @db.Char(26)
+  outcome      String   @db.VarChar(16) // win|lose|draw
+  stars        Int      @default(0)
+  firstClear   Boolean  @default(false) @map("first_clear")
+  drops        Json     @default("[]")
+  damageDealt  BigInt   @default(0) @map("damage_dealt")
+  createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt    DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy    String?  @map("created_by") @db.VarChar(64)
+
+  battle BattleSession @relation(fields: [battleId], references: [id])
+
+  @@map("battle_settlement")
+}
+
+// ============ 演武 ============
+
+model ArenaDefenseSnapshot {
+  id                String   @id @db.Char(26)
+  playerId          String   @map("player_id") @db.Char(26)
+  seasonId          String   @map("season_id") @db.VarChar(32)
+  formationSnapshot Json     @map("formation_snapshot")
+  power             BigInt   @default(0)
+  isBuiltin         Boolean  @default(false) @map("is_builtin")
+  createdAt         DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt         DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy         String?  @map("created_by") @db.VarChar(64)
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([seasonId, playerId], map: "uq_defense_season_player")
+  @@index([seasonId, isBuiltin, power], map: "idx_defense_season_builtin")
+  @@map("arena_defense_snapshot")
+}
+
+model ArenaRating {
+  id        String   @id @db.Char(26)
+  playerId  String   @map("player_id") @db.Char(26)
+  seasonId  String   @map("season_id") @db.VarChar(32)
+  realmId   String   @default("s1") @map("realm_id") @db.VarChar(32)
+  rating    Int      @default(1000)
+  merit     Int      @default(0)
+  wins      Int      @default(0)
+  losses    Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy String?  @map("created_by") @db.VarChar(64)
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([seasonId, realmId, playerId], map: "uq_rating")
+  @@index([seasonId, realmId, rating(sort: Desc)], map: "idx_rating_rank")
+  @@map("arena_rating")
+}
+
+model SeasonRankSnapshot {
+  id            String   @id @db.Char(26)
+  seasonId      String   @map("season_id") @db.VarChar(32)
+  realmId       String   @map("realm_id") @db.VarChar(32)
+  playerId      String   @map("player_id") @db.Char(26)
+  rank          Int
+  rating        Int
+  rewardGranted Boolean  @default(false) @map("reward_granted")
+  frozenAt      DateTime @map("frozen_at") @db.DateTime(3)
+  createdAt     DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt     DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy     String?  @map("created_by") @db.VarChar(64)
+
+  @@unique([seasonId, realmId, rank], map: "uq_season_rank")
+  @@unique([seasonId, realmId, playerId], map: "uq_season_reward")
+  @@map("season_rank_snapshot")
+}
+
+// ============ 图鉴 ============
+
+model CodexUnlock {
+  id         String   @id @db.Char(26)
+  playerId   String   @map("player_id") @db.Char(26)
+  entryId    String   @map("entry_id") @db.VarChar(32)
+  track      String   @db.VarChar(16) // historical | romance
+  unlockedAt DateTime @map("unlocked_at") @db.DateTime(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt  DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy  String?  @map("created_by") @db.VarChar(64)
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([playerId, entryId, track], map: "uq_codex_unlock")
+  @@map("codex_unlock")
+}
+
+// ============ 水镜 ============
+
+model AssistantMessage {
+  id             String   @id @db.Char(26)
+  playerId       String   @map("player_id") @db.Char(26)
+  conversationId String   @map("conversation_id") @db.Char(26)
+  role           String   @db.VarChar(16) // user | assistant
+  content        String   @db.Text
+  intent         String?  @db.VarChar(32)
+  contentVersion String?  @map("content_version") @db.VarChar(32)
+  degraded       Boolean  @default(false)
+  latencyMs      Int?     @map("latency_ms")
+  costMicros     Int?     @map("cost_micros")
+  createdAt      DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt      DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy      String?  @map("created_by") @db.VarChar(64)
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@index([conversationId, createdAt], map: "idx_asst_conv")
+  @@index([playerId, createdAt(sort: Desc)], map: "idx_asst_player_time")
+  @@map("assistant_message")
+}
+
+model AssistantUsage {
+  id           String   @id @db.Char(26)
+  playerId     String   @map("player_id") @db.Char(26)
+  statDate     DateTime @map("stat_date") @db.Date
+  askCount     Int      @default(0) @map("ask_count")
+  lineupCount  Int      @default(0) @map("lineup_count")
+  costMicros   Int      @default(0) @map("cost_micros")
+  createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt    DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy    String?  @map("created_by") @db.VarChar(64)
+
+  player Player @relation(fields: [playerId], references: [id])
+
+  @@unique([playerId, statDate], map: "uq_usage")
+  @@map("assistant_usage")
+}
+
+// ============ 事件 ============
+
+model Outbox {
+  id            String   @id @db.Char(26)
+  type          String   @db.VarChar(64)
+  schemaVersion Int      @default(1) @map("schema_version")
+  aggregateKey  String   @map("aggregate_key") @db.VarChar(64)
+  payload       Json
+  traceId       String?  @map("trace_id") @db.VarChar(64)
+  status        String   @default("pending") @db.VarChar(16) // pending|dispatched|failed
+  attempts      Int      @default(0)
+  createdAt     DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+  deletedAt     DateTime? @map("deleted_at") @db.DateTime(3)
+  createdBy     String?  @map("created_by") @db.VarChar(64)
+
+  @@index([status, createdAt], map: "idx_outbox_status_created")
+  @@index([aggregateKey, type, createdAt], map: "uq_outbox_aggregate_type")
+  @@map("outbox")
+}

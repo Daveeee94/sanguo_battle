@@ -11,6 +11,11 @@ ALTER DATABASE `sanguo` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE IF NOT EXISTS `sanguo_test`
   CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 
+-- 影子库：Prisma 迁移用来重放迁移历史（docs/04 §6）
+-- 用 root 连接（见 apps/game-api/.env 的 SHADOW_DATABASE_URL），故此处交给 root 建
+CREATE DATABASE IF NOT EXISTS `sanguo_shadow`
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+
 GRANT ALL PRIVILEGES ON `sanguo`.* TO 'sanguo'@'%';
 GRANT ALL PRIVILEGES ON `sanguo_test`.* TO 'sanguo'@'%';
 FLUSH PRIVILEGES;
