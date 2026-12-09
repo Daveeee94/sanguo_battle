@@ -179,6 +179,8 @@ export interface AutoPlayResult {
   steps: number;
   /** 整场的决策理由，按顺序，给回放解说用 */
   decisions: string[];
+  /** 实际提交过的指令序列（可直接喂给 replay 复算，AC-011） */
+  commands: BattleCommand[];
 }
 
 /**
@@ -188,6 +190,7 @@ export interface AutoPlayResult {
 export function playToEnd(state: BattleState, maxSteps = 2000): AutoPlayResult {
   let current = state;
   const decisions: string[] = [];
+  const commands: BattleCommand[] = [];
   let steps = 0;
 
   while (current.status === 'active' && steps < maxSteps) {
@@ -198,9 +201,10 @@ export function playToEnd(state: BattleState, maxSteps = 2000): AutoPlayResult {
     const res = step(current, cmd);
     if (!res.ok) break;
     decisions.push(choice.why);
+    commands.push(cmd);
     current = res.state;
     steps += 1;
   }
 
-  return { state: current, steps, decisions };
+  return { state: current, steps, decisions, commands };
 }
