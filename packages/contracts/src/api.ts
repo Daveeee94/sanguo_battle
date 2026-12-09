@@ -109,6 +109,66 @@ export interface BattleEvent {
   text?: string;
 }
 
+/**
+ * 战斗单位视图（T-36）
+ *
+ * 客户端要画血条、士气条、护盾、状态图标，就必须拿到当前兵力。
+ * 只给事件流是画不出来的：事件说的是「掉了多少」，而血条需要「剩下多少」。
+ */
+export interface BattleUnitView {
+  side: 'ally' | 'enemy';
+  slot: number;
+  name: string;
+  arm: Arm;
+  troops: number;
+  maxTroops: number;
+  morale: number;
+  shield: number;
+  alive: boolean;
+  /** 本回合处于防御姿态（ADR-029，回合末清除） */
+  defending: boolean;
+  /** 状态 id 列表（灼烧/中毒/流血/震慑/嘲讽），图标与说明由客户端查表 */
+  statuses: string[];
+}
+
+/**
+ * 当前行动者可用的动作（T-36）
+ *
+ * 由服务端用 battle-core 的 `listLegalActions` 现算，**不让客户端算**：
+ * 规则双份就会漂移，而且「能不能放这个技能」本身就是服务端权威的一部分。
+ */
+export interface BattleLegalAction {
+  action: BattleAction;
+  skillId?: string;
+  /** 显示名（普攻/防御/换将/技能名），客户端不需要背技能配置 */
+  label: string;
+  /** 需要消耗的士气，前端据此置灰 */
+  moraleCost: number;
+  /** 剩余冷却回合；0 或缺失表示可用（ADR-031） */
+  cooldown?: number;
+  /** 该动作的合法目标槽位（已按技能作用域解析；空数组表示无需选目标） */
+  targetSlots: number[];
+  legal: boolean;
+  /** 不可用原因（skill_cooling / morale_insufficient / no_target …），legal=true 时缺省 */
+  reason?: string;
+}
+
+/**
+ * 战斗画面所需的最小快照（T-36）
+ *
+ * 刻意不放 `init` 里的技能表与属性：客户端渲染用不到，
+ * 下发等于每场多传几十 KB，还泄露了种子之外的推演材料。
+ */
+export interface BattleView {
+  round: number;
+  status: BattleStatus;
+  /** 双方当前的活跃位槽号 */
+  activeSlot: { ally: number; enemy: number };
+  units: BattleUnitView[];
+  nextActor?: { side: 'ally' | 'enemy'; slot: number };
+  legalActions: BattleLegalAction[];
+}
+
 export interface BattleStartResponse {
   battleId: string;
   version: number;
@@ -117,6 +177,7 @@ export interface BattleStartResponse {
   staminaCost: number;
   staminaBalance: number;
   events: BattleEvent[];
+  view: BattleView;
 }
 
 // ---------- 战斗指令 ----------
@@ -134,9 +195,14 @@ export interface BattleCommandRequest {
 export interface BattleCommandResponse {
   version: number;
   stateHash: string;
+  /**
+   * 玩家这一步 + 服务端替他走的敌方回合，**按时间顺序拼在一起**。
+   * 客户端只需按 seq 顺序播放，不需要知道哪几条是自己触发的。
+   */
   events: BattleEvent[];
   nextActor: { side: 'ally' | 'enemy'; slot: number };
   finished: boolean;
+  view: BattleView;
 }
 
 export interface BattleResumeResponse {
@@ -149,6 +215,7 @@ export interface BattleResumeResponse {
   settling?: boolean;
   /** 断线重连后「现在轮到谁」——没有它客户端只能让玩家盲猜 */
   nextActor?: { side: 'ally' | 'enemy'; slot: number };
+  view: BattleView;
 }
 
 export interface BattleSettlementView {

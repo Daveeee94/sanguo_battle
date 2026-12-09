@@ -25,15 +25,20 @@ import type {
   BattleCommandRequest,
   BattleCommandResponse,
   BattleEvent as ContractEvent,
+  BattleLegalAction,
   BattleResumeResponse,
   BattleStartRequest,
   BattleStartResponse,
   BattleSettlementView,
+  BattleUnitView,
+  BattleView,
 } from '@sanguo/contracts';
 import type { ConfigStore } from '@sanguo/config-schema';
 import {
+  autoCommand,
   hashSeed,
   initBattle,
+  listLegalActions,
   nextActor,
   replay as replayBattle,
   stateHash,
@@ -58,6 +63,15 @@ type StoredState = Omit<BattleState, 'init'>;
 
 const RULES_VERSION = 'rules-1';
 const CORE_BUILD = '0.1.0';
+
+/**
+ * 单次提交最多替敌方走多少步。
+ *
+ * 正常一场 6v6 全部行动约 300 步，单次提交最多跨「敌方一整轮的连续行动」
+ * （6 人 + 补位 + 可能的插入），240 是远远够用的护栏。
+ * 设护栏的理由不是性能，是防止 AI 与规则不一致时把请求拖死。
+ */
+const MAX_AI_STEPS = 240;
 
 @Injectable()
 export class BattleService {
@@ -156,6 +170,7 @@ export class BattleService {
       staminaCost: cost,
       staminaBalance,
       events: [toContractEvent(startEvent)],
+      view: this.toView(state),
     } as BattleStartResponse;
   }
 
@@ -173,7 +188,7 @@ export class BattleService {
     if (session.status !== 'active') throw new AppError('ILLEGAL_ACTION', '战斗已结束');
 
     const state = this.rehydrate(session);
-    const result = step(state, {
+    const playerCmd: BattleCommand = {
       commandId: cmd.commandId,
       expectedVersion: cmd.expectedVersion,
       actorSlot: cmd.actorSlot,
@@ -181,7 +196,8 @@ export class BattleService {
       skillId: cmd.skillId,
       targetSlots: cmd.targetSlots,
       swapSlot: cmd.swapSlot,
-    });
+    };
+    const result = step(state, playerCmd);
 
     if (!result.ok) {
       if (result.reason === 'version_mismatch') {
@@ -191,18 +207,50 @@ export class BattleService {
       throw new AppError('ILLEGAL_ACTION', this.explain(result.reason));
     }
 
-    const next = result.state;
+    // ---- 玩家这一步 + 服务端替敌方连续走的回合 ----
+    //
+    // 为什么要服务端走：`step` 每次只推进一步。人类玩家只该操作我方，
+    // 如果敌方也由客户端算（并提交指令），等于把 AI 复制一份到前端——
+    // 逻辑会漂移，而且玩家可以伪造敌方操作（比如让敌人一直防御）。
+    const applied: { cmd: BattleCommand; events: BattleEvent[] }[] = [{ cmd: playerCmd, events: result.events }];
+    let cursor = result.state;
+    let guard = 0;
+
+    while (cursor.status === 'active' && guard < MAX_AI_STEPS) {
+      const actor = nextActor(cursor);
+      if (!actor || actor.side === 'ally') break;
+
+      const aiCmd = autoCommand(cursor, ulid());
+      if (!aiCmd) break;
+
+      const aiResult = step(cursor, aiCmd);
+      if (!aiResult.ok) {
+        // 走到这里说明 AI 与规则不一致（AI 产出了非法指令）。不抛错：
+        // 玩家的这一步已经落定，抛错会让客户端以为整个提交失败而重试。
+        console.warn(
+          JSON.stringify({ level: 'warn', msg: '敌方 AI 指令被拒', reason: aiResult.reason, battleId }),
+        );
+        break;
+      }
+
+      applied.push({ cmd: aiCmd, events: aiResult.events });
+      cursor = aiResult.state;
+      guard += 1;
+    }
+
+    const next = cursor;
     const nextActorUnit = nextActor(next);
     const finished = next.status !== 'active';
 
     const response: BattleCommandResponse = {
       version: next.version,
       stateHash: stateHash(next),
-      events: result.events.map(toContractEvent),
+      events: applied.flatMap((a) => a.events.map(toContractEvent)),
       nextActor: nextActorUnit
         ? { side: nextActorUnit.side, slot: nextActorUnit.slot }
         : { side: 'ally', slot: 0 },
       finished,
+      view: this.toView(next),
     };
 
     // CAS：version 不匹配则整笔回滚，绝不覆盖别人推进过的状态
@@ -223,18 +271,31 @@ export class BattleService {
         throw new AppError('STALE_VERSION', '战斗已被推进，请重新拉取状态', { version: state.version });
       }
 
-      const seq = await tx.battleCommand.count({ where: { battleId } });
-      await tx.battleCommand.create({
-        data: {
-          id: ulid(),
-          battleId,
-          seq,
-          commandId: cmd.commandId,
-          requestHash: hashSeed(JSON.stringify(cmd)).toString(16).padStart(8, '0').repeat(8).slice(0, 64),
-          payload: cmd as never,
-          resultEvents: response as never,
-        },
-      });
+      // 敌方那几步也必须落库：回放是「按 seq 顺序重演所有指令」，
+      // 少存一条，复算出来的状态就和当时不一样了（AC-011 会当场失败）。
+      const base = await tx.battleCommand.count({ where: { battleId } });
+      for (let i = 0; i < applied.length; i++) {
+        const appliedStep = applied[i]!;
+        await tx.battleCommand.create({
+          data: {
+            id: ulid(),
+            battleId,
+            seq: base + i,
+            commandId: appliedStep.cmd.commandId,
+            requestHash: hashSeed(JSON.stringify(appliedStep.cmd))
+              .toString(16)
+              .padStart(8, '0')
+              .repeat(8)
+              .slice(0, 64),
+            payload: appliedStep.cmd as never,
+            // 玩家那条存完整响应（客户端的幂等重放拿到的就是它）；
+            // 敌方条目只需要自己的事件，回放时按 payload 重算即可
+            resultEvents: (i === 0
+              ? response
+              : { events: appliedStep.events.map(toContractEvent) }) as never,
+          },
+        });
+      }
     });
 
     if (finished) await this.settle(playerId, battleId, next);
@@ -268,7 +329,8 @@ export class BattleService {
       : null;
 
     // 恢复出来才知道轮到谁：这个信息只有状态机能回答
-    const actor = session.status === 'active' ? nextActor(this.rehydrate(session)) : null;
+    const state = this.rehydrate(session);
+    const actor = session.status === 'active' ? nextActor(state) : null;
 
     return {
       battleId,
@@ -279,6 +341,7 @@ export class BattleService {
       settlement: view,
       ...(settlement ? {} : { settling: session.status === 'result_pending' }),
       ...(actor ? { nextActor: { side: actor.side, slot: actor.slot } } : {}),
+      view: this.toView(state),
     };
   }
 
@@ -464,8 +527,77 @@ export class BattleService {
     }
   }
 
+  // ---------------------------------------------------------------- 视图
+
+  /**
+   * core 的状态 → 客户端视图。
+   *
+   * 只挑渲染用得上的字段：`actionValue`、技能冷却表、`init` 里的技能定义都不下发——
+   * 客户端要画的是血条和技能按钮，不是把战斗重算一遍。
+   */
+  private toView(state: BattleState): BattleView {
+    const actor = state.status === 'active' ? nextActor(state) : null;
+
+    const units: BattleUnitView[] = state.units.map((u) => ({
+      side: u.side,
+      slot: u.slot,
+      name: u.name,
+      arm: u.arm as BattleUnitView['arm'],
+      troops: u.troops,
+      maxTroops: u.maxTroops,
+      morale: u.morale,
+      shield: u.shield,
+      alive: u.alive,
+      defending: u.defending,
+      statuses: u.statuses.map((s) => s.id),
+    }));
+
+    return {
+      round: state.round,
+      status: state.status as BattleView['status'],
+      activeSlot: { ally: state.activeSlot.ally, enemy: state.activeSlot.enemy },
+      units,
+      ...(actor ? { nextActor: { side: actor.side, slot: actor.slot } } : {}),
+      legalActions: actor ? this.toLegalActions(state, actor.slot) : [],
+    };
+  }
+
+  /** 合法动作带显示名：客户端不该为了画出按钮而背一份技能表 */
+  private toLegalActions(state: BattleState, actorSlot: number): BattleLegalAction[] {
+    return listLegalActions(state, actorSlot).map((a) => ({
+      action: a.action as BattleLegalAction['action'],
+      label: this.labelOf(state, a.action, a.skillId),
+      moraleCost: a.moraleCost,
+      targetSlots: a.targetSlots,
+      legal: a.legal,
+      ...(a.skillId !== undefined ? { skillId: a.skillId } : {}),
+      ...(a.cooldown !== undefined ? { cooldown: a.cooldown } : {}),
+      ...(a.reason !== undefined ? { reason: a.reason } : {}),
+    }));
+  }
+
+  private labelOf(state: BattleState, action: string, skillId?: string): string {
+    if (action === 'attack') return '普攻';
+    if (action === 'defend') return '防御';
+    if (action === 'swap') return '换将';
+    const name = skillId ? this.skillName(state, skillId) : undefined;
+    if (!name) return action === 'awaken' ? '觉醒' : '技能';
+    return action === 'awaken' ? `觉醒·${name}` : name;
+  }
+
+  /** 技能定义挂在每个参战者身上（同一技能双方可能都有），两方都找一遍 */
+  private skillName(state: BattleState, skillId: string): string | undefined {
+    for (const side of [state.init.ally, state.init.enemy]) {
+      for (const combatant of side) {
+        const def = combatant.skills[skillId];
+        if (def) return def.name;
+      }
+    }
+    return undefined;
+  }
+
   private toStartResponse(
-    session: { id: string; version: number; status: string },
+    session: { id: string; version: number; status: string; state: unknown; initSnapshot: unknown },
     staminaCost: number,
     events: ContractEvent[],
   ): BattleStartResponse {
@@ -477,6 +609,8 @@ export class BattleService {
       staminaCost,
       staminaBalance: 0,
       events,
+      // 幂等重放也要能画界面：不然「双击开战」的第二次会拿到一个没有画面的响应
+      view: this.toView(this.rehydrate(session)),
     } as BattleStartResponse;
   }
 
