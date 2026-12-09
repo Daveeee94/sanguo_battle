@@ -13,10 +13,11 @@
  * 全程不读 Date.now / Math.random：随机只来自 `DeterministicRng(seed, cursor)`（HR-02/HR-04）。
  */
 
-import { absorbByShield, applyShield, computeDamage, computeHeal } from './formula';
+import { absorbByShield, combineDownBp, computeDamage, computeHeal } from './formula';
 import { activeUnitOf, initOf, nextActor, refillActive, troopRatio } from './init';
 import { resolveTargets, validateCommand } from './legal';
 import { DeterministicRng } from './rng';
+import { applyStatus, isStunned, tickStatuses } from './status';
 import { BASIC_ATTACK, BLEED_HEAL_EFFICIENCY_BP, resolveRules } from './rules';
 import type {
   BattleCommand,
@@ -68,6 +69,11 @@ function dealDamage(
 
   for (let h = 0; h < hits; h++) {
     const crit = rng.chanceBp(rules.critRateBp);
+    // 防御姿态与状态减伤**乘算**合并（ADR-027/029）：加算会推出无敌坦克
+    const downList = [
+      target.damageTakenDownBp,
+      ...(target.defending ? [rules.defendDamageDownBp] : []),
+    ].filter((v) => v > 0);
     const amount = computeDamage({
       attacker: { force: atk.stats.force, intellect: atk.stats.intellect },
       defender: { command: def0.stats.command, intellect: def0.stats.intellect },
@@ -79,7 +85,7 @@ function dealDamage(
       aptitudeBp: 10000,
       critBp: crit ? rules.critMultiplierBp : 10000,
       varianceBp: rng.nextInt(rules.varianceMinBp, rules.varianceMaxBp),
-      damageTakenDownBp: target.damageTakenDownBp,
+      damageTakenDownBp: combineDownBp(downList),
       damageTakenUpBp: target.damageTakenUpBp,
       rules,
     });
@@ -134,7 +140,7 @@ function resolveDeaths(state: BattleState, push: Push): boolean {
   return true;
 }
 
-/** 换回合：士气 +1、重置行动标记、检查 30 回合上限（AC-007） */
+/** 换回合：士气 +1 → 状态结算 → 重置行动标记 → 检查 30 回合上限（ADR-026 / AC-007） */
 function advanceRound(state: BattleState, push: Push, rules: RuleSet): void {
   for (const u of state.units) {
     if (!u.alive) continue;
@@ -146,10 +152,17 @@ function advanceRound(state: BattleState, push: Push, rules: RuleSet): void {
   }
 
   const finished = state.round;
-  state.round += 1;
-  for (const u of state.units) u.actedThisRound = false;
-
   push('round_end', { value: finished });
+
+  // DoT 与状态过期在回合末结算，顺序由 rules.statusOrder 固定
+  tickStatuses(state, rules, push);
+  if (resolveDeaths(state, push)) return;
+
+  state.round += 1;
+  for (const u of state.units) {
+    u.actedThisRound = false;
+    u.defending = false; // 防御只持续本回合（ADR-029）
+  }
 
   if (state.round > rules.maxRound) {
     const ally = troopRatio(state, 'ally');
@@ -167,6 +180,23 @@ function advanceRound(state: BattleState, push: Push, rules: RuleSet): void {
   }
 
   push('round_start', { value: state.round });
+}
+
+/**
+ * 震慑跳过：被震慑的单位轮到时直接失去行动（T-25）。
+ *
+ * 为什么放在 step 末尾而不是开头：客户端拿到的一定是「能行动」的状态，
+ * 不会出现「提交完指令 → 返回说现在轮到你 → 但你动不了 → 再提交」的死循环。
+ */
+function settleStunned(state: BattleState, push: Push, rules: RuleSet): void {
+  let guard = 0;
+  while (state.status === 'active' && guard++ < 64) {
+    const actor = nextActor(state);
+    if (!actor || !isStunned(actor)) return;
+    actor.actedThisRound = true;
+    push('stun_skip', { side: actor.side, sourceSlot: actor.slot, text: `${actor.name} 被震慑，无法行动` });
+    if (nextActor(state) === null) advanceRound(state, push, rules);
+  }
 }
 
 export function step(state: BattleState, cmd: BattleCommand): StepOutcome {
@@ -202,9 +232,11 @@ export function step(state: BattleState, cmd: BattleCommand): StepOutcome {
       text: `${actor.name} 退，${incoming.name} 上`,
     });
   } else if (cmd.action === 'defend') {
-    const gain = Math.floor((actor.maxTroops * rules.defendShieldBp) / 10000);
-    actor.shield = applyShield(actor.shield, gain);
-    push('defend', { side: actor.side, sourceSlot: actor.slot, targetSlot: actor.slot, value: actor.shield });
+    // ADR-029：防御 = 本回合受到伤害 -30%，不做护盾。
+    // 减伤在 dealDamage 里与其它同类减伤**乘算**，不在这里改 damageTakenDownBp 字段，
+    // 否则会和状态叠加算出两套口径。
+    actor.defending = true;
+    push('defend', { side: actor.side, sourceSlot: actor.slot, targetSlot: actor.slot, value: rules.defendDamageDownBp });
   } else {
     const def =
       cmd.action === 'attack'
@@ -237,7 +269,9 @@ export function step(state: BattleState, cmd: BattleCommand): StepOutcome {
       } else if (def.kind === 'physical' || def.kind === 'strategic') {
         dealDamage(next, actor, target, def, rng, rules, push);
       }
-      // kind = buff：状态施加归 T-25（status.ts），此处只走士气/次数
+
+      // 状态施加：命中率由 status.ts 掷（PRD 不设必中），掷骰消耗同一个 rng 游标
+      if (def.status) applyStatus(next, actor, target, def.status, rng, push);
     }
 
     if (cmd.action === 'attack') {
@@ -255,6 +289,7 @@ export function step(state: BattleState, cmd: BattleCommand): StepOutcome {
   if (!resolveDeaths(next, push) && nextActor(next) === null) {
     advanceRound(next, push, rules);
   }
+  settleStunned(next, push, rules);
 
   return { ok: true, state: next, events };
 }

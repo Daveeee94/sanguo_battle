@@ -15,6 +15,7 @@
 
 import { activeUnitOf, barOrder, benchOf, initOf, nextActor } from './init';
 import { BASIC_ATTACK } from './rules';
+import { taunterOf } from './status';
 import type {
   BattleCommand,
   BattleState,
@@ -65,7 +66,22 @@ export function targetSideOf(def: SkillDef, actorSide: Side): Side {
 /** 按作用域解析目标。返回空数组表示「无可打之人」，调用方应判为 no_target */
 export function resolveTargets(state: BattleState, actor: UnitState, def: SkillDef): TargetRef[] {
   const want = targetSideOf(def, actor.side);
+  const out = targetsOfScope(state, actor, def, want);
 
+  // 嘲讽：被拉住的人这一下只能打在拉他的人身上（改目标，不改范围与威力）
+  if (want !== actor.side) {
+    const taunter = taunterOf(state, actor);
+    if (taunter) return [{ side: taunter.side, slot: taunter.slot }];
+  }
+  return out;
+}
+
+function targetsOfScope(
+  state: BattleState,
+  actor: UnitState,
+  def: SkillDef,
+  want: Side,
+): TargetRef[] {
   switch (def.target) {
     case 'self':
       return [{ side: actor.side, slot: actor.slot }];

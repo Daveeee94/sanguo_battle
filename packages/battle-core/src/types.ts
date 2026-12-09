@@ -28,6 +28,12 @@ export interface BattleInit {
   counterMatrix: Record<Arm, Record<Arm, number>>;
   /** 规则常量覆盖（默认取 rules.ts） */
   rules?: Partial<RuleSet>;
+  /**
+   * 状态定义表（来自 content/statuses.json）。
+   * 缺省时技能的状态节点被**静默跳过**——核心里宁可少一个效果，
+   * 也不能因为缺配置就崩掉整场战斗。
+   */
+  statuses?: Record<string, StatusDef>;
 }
 
 export interface CombatantInit {
@@ -73,6 +79,34 @@ export interface SkillDef {
    * 摊平成「power × hits」，核心不解析 effects 树。
    */
   hits?: number;
+  /**
+   * 附带的状态施加（配置里第二个 status 节点的摊平结果）。
+   * 一份技能只支持**一个**状态节点——Demo 的 14 个技能没有一个需要两个，
+   * 真需要时再加数组，先不为不存在的需求付复杂度。
+   */
+  status?: StatusEffectRef;
+}
+
+/** 技能附带的状态：这里只放「施加强度」，数值口径在 StatusDef 里 */
+export interface StatusEffectRef {
+  id: string;
+  /** 命中率万分比，PRD 规定不设必中（3000–9500） */
+  chanceBp: number;
+  duration: number;
+  stacks: number;
+}
+
+/** 状态定义（来自 content/statuses.json，由服务端随快照注入） */
+export interface StatusDef {
+  id: string;
+  name: string;
+  kind: 'dot' | 'control' | 'buff' | 'debuff';
+  duration: number;
+  maxStacks: number;
+  /** DoT 伤害基数口径 */
+  dotBase?: 'caster_force' | 'target_max_troops' | 'target_current_troops';
+  /** DoT 每回合扣除的万分比 */
+  dotPct?: number;
 }
 
 /** 单个战斗单位的运行时状态 */
@@ -100,6 +134,8 @@ export interface UnitState {
   actionValue: number;
   /** 状态列表：DoT / 护盾 / 控制（ADR-026：DoT 数值施加时快照） */
   statuses: ActiveStatus[];
+  /** 本回合是否处于防御姿态：回合末清除（ADR-029） */
+  defending: boolean;
   /** 本回合是否已行动（用于判定「回合」= 双方各行动一次） */
   actedThisRound: boolean;
 }
@@ -115,6 +151,9 @@ export interface ActiveStatus {
   dotPerRound?: number;
   /** 护盾值：取最高不叠加（ADR-026） */
   shield?: number;
+  /** 施加者的位置，嘲讽要靠它找回「该打谁」 */
+  casterSide?: Side;
+  casterSlot?: number;
 }
 
 export interface BattleState {
@@ -163,6 +202,10 @@ export type BattlePhase =
   | 'shield_absorb'
   | 'heal'
   | 'morale_change'
+  | 'status_apply'
+  | 'status_expire'
+  | 'dot'
+  | 'stun_skip'
   | 'death'
   | 'refill'
   | 'swap'
@@ -233,10 +276,10 @@ export interface RuleSet {
    */
   critRateBp: number;
   /**
-   * 防御指令：获得「自身最大兵力 × 该万分比」的护盾（走 applyShield，取最高）。
-   * ⚠️ D13 未裁决：PRD 只列出「防御」这个指令，未定义效果。同样走开关。
+   * 防御指令：本回合受到伤害降低的万分比（ADR-029）。
+   * 与其它减伤**乘算**，不与被防御本身叠加成加算。
    */
-  defendShieldBp: number;
+  defendDamageDownBp: number;
   /** 伤害下限，防无敌坦克（ADR-027） */
   damageFloor: number;
   /** 随机浮动区间万分比 */

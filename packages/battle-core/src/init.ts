@@ -51,6 +51,7 @@ function toUnit(c: CombatantInit, side: Side, slot: number): UnitState {
     speed: Math.max(1, Math.floor(c.stats.speed)),
     actionValue: actionValueOf(c.stats.speed),
     statuses: [],
+    defending: false,
     actedThisRound: false,
   };
 }
