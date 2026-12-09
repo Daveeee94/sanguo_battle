@@ -150,5 +150,81 @@
     ],
     "bondIds": [],
     "source": "活动"
+  },
+  {
+    "id": "machao",
+    "name": "马超",
+    "rarity": "SSR",
+    "faction": "shu",
+    "arm": "cavalry",
+    "role": "游骑",
+    "base": {
+      "force": 95,
+      "command": 85,
+      "intellect": 70,
+      "speed": 90,
+      "troops": 9500
+    },
+    "growth": {
+      "force": 3,
+      "command": 2,
+      "intellect": 2,
+      "speed": 3,
+      "troops": 170
+    },
+    "aptitude": {
+      "spear": "B",
+      "cavalry": "S",
+      "bow": "A",
+      "strategy": "C",
+      "siege": "C",
+      "exotic": "C"
+    },
+    "skillIds": [
+      "atk_basic",
+      "machao_a",
+      "machao_b"
+    ],
+    "bondIds": [],
+    "source": "赛季通行证"
+  },
+  {
+    "id": "huangzhong",
+    "name": "黄忠",
+    "rarity": "SR",
+    "faction": "shu",
+    "arm": "bow",
+    "role": "狙击",
+    "base": {
+      "force": 92,
+      "command": 80,
+      "intellect": 72,
+      "speed": 76,
+      "troops": 9000
+    },
+    "growth": {
+      "force": 3,
+      "command": 2,
+      "intellect": 2,
+      "speed": 2,
+      "troops": 160
+    },
+    "aptitude": {
+      "spear": "C",
+      "cavalry": "C",
+      "bow": "S",
+      "strategy": "C",
+      "siege": "B",
+      "exotic": "C"
+    },
+    "skillIds": [
+      "atk_basic",
+      "huangzhong_a",
+      "huangzhong_b"
+    ],
+    "bondIds": [
+      "wuhu"
+    ],
+    "source": "常驻招募"
   }
 ]

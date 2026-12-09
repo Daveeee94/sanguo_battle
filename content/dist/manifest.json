@@ -1,16 +1,16 @@
 {
   "contentVersion": "cfg-2026-12-09.1",
-  "builtAt": "2026-12-09T07:11:06.392Z",
+  "builtAt": "2026-12-09T07:24:45.254Z",
   "files": [
     {
       "path": "heroes.json",
-      "sha256": "bf92b459361d5489ea4e249d217d7aee30b118f88706e4665684cdff0c3b0a69",
-      "bytes": 2680
+      "sha256": "7493679e97fee43f80b0ec041f83b61c6492771ce80ae58c97946fdeadeffd01",
+      "bytes": 4024
     },
     {
       "path": "skills.json",
-      "sha256": "3175db99a76b9d44e6c614aa2ac95b28685fbc0210f09e22198e12137ee18c57",
-      "bytes": 2039
+      "sha256": "64e6b770c3403c5c6e7d35ed5c24ca9108f814e235051a48e1b5a211559c3731",
+      "bytes": 2983
     },
     {
       "path": "statuses.json",
@@ -24,13 +24,13 @@
     },
     {
       "path": "bonds.json",
-      "sha256": "4f01712ce0b55bfc1f6abab497609eb118a2853bfe943ed2f6367289dd90d273",
-      "bytes": 160
+      "sha256": "0688d04cd3aebf65e441a57ab2283dec3b2f7cf2c4dc6369e2b945760a1a1a20",
+      "bytes": 368
     },
     {
       "path": "pools.json",
-      "sha256": "2776e4a65e3c4cf8045f6f4d07fb85fb3149232242ec6d713627848b88c66c22",
-      "bytes": 470
+      "sha256": "05679686ffd26bac1fa83454c5839b165561073e857e12c9f7b61e1674d68dba",
+      "bytes": 506
     },
     {
       "path": "counter-matrix.json",
@@ -39,8 +39,8 @@
     },
     {
       "path": "bundle.json",
-      "sha256": "aaddc723721e52720af6ed0adb0b87b0dd2cf1123dad55350c2bdd6eae7047e4",
-      "bytes": 9488
+      "sha256": "ff2df04d14bc2df27032e294b982c68fb2b9ba7111224e810a8dab90a9b5dee5",
+      "bytes": 12396
     }
   ]
 }

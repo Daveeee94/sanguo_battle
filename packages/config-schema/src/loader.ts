@@ -70,6 +70,11 @@ export class ConfigStore {
     return v;
   }
 
+  /** 全部羁绊，供编队界面展示「进度未满」的组合 */
+  allBonds(): Bond[] {
+    return [...this.bonds.values()];
+  }
+
   pool(id: string): Pool {
     const v = this.pools.get(id);
     if (!v) throw new ConfigError(`卡池不存在: ${id}（版本 ${this.version}）`);

@@ -7,5 +7,17 @@
       "zhangfei"
     ],
     "bonusText": "全队兵力 +8%"
+  },
+  {
+    "id": "wuhu",
+    "name": "五虎上将",
+    "memberHeroIds": [
+      "guanyu",
+      "zhaoyun",
+      "zhangfei",
+      "machao",
+      "huangzhong"
+    ],
+    "bonusText": "全队兵力 +12%"
   }
 ]

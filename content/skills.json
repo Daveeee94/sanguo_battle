@@ -119,5 +119,61 @@
         "power": 2500
       }
     ]
+  },
+  {
+    "id": "machao_a",
+    "name": "西凉铁骑",
+    "kind": "physical",
+    "target": "all_enemy",
+    "moraleCost": 2,
+    "maxUses": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 9000
+      }
+    ]
+  },
+  {
+    "id": "machao_b",
+    "name": "铁骑冲锋",
+    "kind": "physical",
+    "target": "active",
+    "moraleCost": 1,
+    "maxUses": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 15000
+      }
+    ]
+  },
+  {
+    "id": "huangzhong_a",
+    "name": "百步穿杨",
+    "kind": "physical",
+    "target": "back_row",
+    "moraleCost": 1,
+    "maxUses": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 20000
+      }
+    ]
+  },
+  {
+    "id": "huangzhong_b",
+    "name": "箭雨",
+    "kind": "physical",
+    "target": "all_enemy",
+    "moraleCost": 2,
+    "maxUses": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 8000
+      }
+    ]
   }
 ]
