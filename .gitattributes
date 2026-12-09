@@ -1,0 +1,22 @@
+# 统一换行，避免 Windows/macOS 交叉产生整文件 diff
+* text=auto eol=lf
+
+*.md    text eol=lf
+*.ts    text eol=lf
+*.json  text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.css   text eol=lf
+*.sh    text eol=lf
+
+# Cocos 二进制资源
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.mp3   binary
+*.ogg   binary
+*.ttf   binary
+*.plist binary
+*.skel  binary
+*.atlas binary

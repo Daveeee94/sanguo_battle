@@ -1,0 +1,49 @@
+# ===== 通用 =====
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.idea/
+.vscode/
+!.vscode/extensions.json
+
+# ===== 密钥与环境变量（HR-07：禁止入库）=====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+api_key/
+secrets/
+
+# ===== 内部规划内容（ADR-009：团队/工期/预算/营收/版号，禁止入库）=====
+internal/
+
+# ===== Node =====
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+*.tsbuildinfo
+
+# ===== Cocos Creator 生成物（可重建，禁止入库）=====
+# 注意：assets/ 下的 *.meta 是资源引用标识，必须入库，切勿忽略
+library/
+temp/
+local/
+profiles/
+native/engine/
+build/
+
+# ===== 数据库与运行时产物 =====
+*.sqlite
+*.sqlite3
+*.db
+docker/volumes/
+uploads/
+
+# ===== 备份与临时 =====
+_backup/
+*.bak
+*.orig
