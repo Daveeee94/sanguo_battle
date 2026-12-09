@@ -213,6 +213,9 @@ model BattleSession {
   rngCursor    Int       @default(0) @map("rng_cursor")
   lastEventSeq Int       @default(0) @map("last_event_seq")
   settledAt    DateTime? @map("settled_at") @db.DateTime(3)
+  // 开战幂等键（docs/05 §3.2）：同一玩家同一 key 只能有一场战斗，否则双击开战会扣两次军令。
+  // 可空：历史数据与无需幂等的内部战斗不受影响（MySQL 唯一索引允许多个 NULL）。
+  idempotencyKey String? @map("idempotency_key") @db.VarChar(64)
   createdAt    DateTime  @default(now()) @map("created_at") @db.DateTime(3)
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.DateTime(3)
   deletedAt    DateTime? @map("deleted_at") @db.DateTime(3)
@@ -225,6 +228,7 @@ model BattleSession {
   @@index([playerId, status], map: "idx_battle_player_status")
   @@index([status, createdAt], map: "idx_battle_status_created")
   @@index([stageId, createdAt], map: "idx_battle_stage")
+  @@unique([playerId, idempotencyKey], map: "uq_battle_idem")
   @@map("battle_session")
 }
 

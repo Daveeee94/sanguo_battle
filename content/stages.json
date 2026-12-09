@@ -10,7 +10,27 @@
       {
         "enemies": [
           {
-            "heroTemplateId": "zhangfei",
+            "heroTemplateId": "liaohua",
+            "level": 5
+          },
+          {
+            "heroTemplateId": "zhoucang",
+            "level": 5
+          },
+          {
+            "heroTemplateId": "liaohua",
+            "level": 5
+          },
+          {
+            "heroTemplateId": "zhoucang",
+            "level": 5
+          },
+          {
+            "heroTemplateId": "liaohua",
+            "level": 5
+          },
+          {
+            "heroTemplateId": "zhoucang",
             "level": 5
           }
         ]
@@ -47,7 +67,27 @@
       {
         "enemies": [
           {
-            "heroTemplateId": "zhangfei",
+            "heroTemplateId": "liaohua",
+            "level": 6
+          },
+          {
+            "heroTemplateId": "zhoucang",
+            "level": 6
+          },
+          {
+            "heroTemplateId": "liaohua",
+            "level": 6
+          },
+          {
+            "heroTemplateId": "zhoucang",
+            "level": 6
+          },
+          {
+            "heroTemplateId": "liaohua",
+            "level": 6
+          },
+          {
+            "heroTemplateId": "zhoucang",
             "level": 6
           }
         ]
@@ -55,7 +95,27 @@
       {
         "enemies": [
           {
-            "heroTemplateId": "zhaoyun",
+            "heroTemplateId": "zhangfei",
+            "level": 7
+          },
+          {
+            "heroTemplateId": "huatuo",
+            "level": 7
+          },
+          {
+            "heroTemplateId": "liaohua",
+            "level": 7
+          },
+          {
+            "heroTemplateId": "zhoucang",
+            "level": 7
+          },
+          {
+            "heroTemplateId": "liaohua",
+            "level": 7
+          },
+          {
+            "heroTemplateId": "zhoucang",
             "level": 7
           }
         ]

@@ -98,6 +98,11 @@ export interface BattleStartRequest {
 export interface BattleEvent {
   seq: number;
   phase: string;
+  /**
+   * 槽号在双方之间重号（我方 0 号与敌方 0 号同时存在），
+   * 所以事件必须带 side，否则前端会把伤害画到错误的人身上。
+   */
+  side?: 'ally' | 'enemy';
   sourceSlot?: number;
   targetSlot?: number;
   value?: number;
@@ -142,6 +147,8 @@ export interface BattleResumeResponse {
   events: BattleEvent[];
   settlement: BattleSettlementView | null;
   settling?: boolean;
+  /** 断线重连后「现在轮到谁」——没有它客户端只能让玩家盲猜 */
+  nextActor?: { side: 'ally' | 'enemy'; slot: number };
 }
 
 export interface BattleSettlementView {
