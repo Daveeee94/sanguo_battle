@@ -1,5 +1,5 @@
 {
-  "version": "cfg-2026-12-09.4",
+  "version": "cfg-2026-12-09.5",
   "heroes": [
     {
       "id": "guanyu",
@@ -326,7 +326,8 @@
       "kind": "physical",
       "target": "active",
       "moraleCost": 1,
-      "maxUses": 2,
+      "maxUses": 0,
+      "cooldown": 3,
       "effects": [
         {
           "type": "damage",
@@ -348,7 +349,8 @@
       "kind": "physical",
       "target": "active",
       "moraleCost": 2,
-      "maxUses": 1,
+      "maxUses": 0,
+      "cooldown": 3,
       "effects": [
         {
           "type": "damage",
@@ -363,7 +365,8 @@
       "kind": "physical",
       "target": "active",
       "moraleCost": 1,
-      "maxUses": 2,
+      "maxUses": 0,
+      "cooldown": 3,
       "effects": [
         {
           "type": "damage",
@@ -378,7 +381,8 @@
       "kind": "buff",
       "target": "self",
       "moraleCost": 2,
-      "maxUses": 1,
+      "maxUses": 0,
+      "cooldown": 3,
       "effects": [
         {
           "type": "morale_delta",
@@ -392,7 +396,8 @@
       "kind": "buff",
       "target": "all_enemy",
       "moraleCost": 1,
-      "maxUses": 1,
+      "maxUses": 0,
+      "cooldown": 3,
       "effects": [
         {
           "type": "status",
@@ -409,7 +414,8 @@
       "kind": "physical",
       "target": "all_enemy",
       "moraleCost": 2,
-      "maxUses": 1,
+      "maxUses": 0,
+      "cooldown": 3,
       "effects": [
         {
           "type": "damage",
@@ -424,7 +430,8 @@
       "kind": "heal",
       "target": "all_ally",
       "moraleCost": 1,
-      "maxUses": 2,
+      "maxUses": 0,
+      "cooldown": 3,
       "effects": [
         {
           "type": "heal",
@@ -438,7 +445,8 @@
       "kind": "physical",
       "target": "all_enemy",
       "moraleCost": 2,
-      "maxUses": 1,
+      "maxUses": 0,
+      "cooldown": 3,
       "effects": [
         {
           "type": "damage",
@@ -453,7 +461,8 @@
       "kind": "physical",
       "target": "active",
       "moraleCost": 1,
-      "maxUses": 2,
+      "maxUses": 0,
+      "cooldown": 3,
       "effects": [
         {
           "type": "damage",
@@ -468,7 +477,8 @@
       "kind": "physical",
       "target": "back_row",
       "moraleCost": 1,
-      "maxUses": 2,
+      "maxUses": 0,
+      "cooldown": 3,
       "effects": [
         {
           "type": "damage",
@@ -483,7 +493,8 @@
       "kind": "physical",
       "target": "all_enemy",
       "moraleCost": 2,
-      "maxUses": 1,
+      "maxUses": 0,
+      "cooldown": 3,
       "effects": [
         {
           "type": "damage",
@@ -498,7 +509,8 @@
       "kind": "physical",
       "target": "active",
       "moraleCost": 1,
-      "maxUses": 2,
+      "maxUses": 0,
+      "cooldown": 3,
       "effects": [
         {
           "type": "damage",
@@ -513,7 +525,8 @@
       "kind": "buff",
       "target": "self",
       "moraleCost": 1,
-      "maxUses": 1,
+      "maxUses": 0,
+      "cooldown": 3,
       "effects": [
         {
           "type": "shield",

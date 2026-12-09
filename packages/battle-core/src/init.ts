@@ -45,6 +45,7 @@ function toUnit(c: CombatantInit, side: Side, slot: number): UnitState {
     alive: c.stats.troops > 0,
     morale: 0,
     skillUsesLeft,
+    skillCooldown: {},
     shield: 0,
     damageTakenDownBp: 0,
     damageTakenUpBp: 0,

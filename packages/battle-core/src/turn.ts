@@ -39,6 +39,7 @@ export function cloneState(state: BattleState): BattleState {
     units: state.units.map((u) => ({
       ...u,
       skillUsesLeft: { ...u.skillUsesLeft },
+      skillCooldown: { ...u.skillCooldown },
       statuses: u.statuses.map((s) => ({ ...s })),
     })),
   };
@@ -162,6 +163,10 @@ function advanceRound(state: BattleState, push: Push, rules: RuleSet): void {
   for (const u of state.units) {
     u.actedThisRound = false;
     u.defending = false; // 防御只持续本回合（ADR-029）
+    // 冷却递减：本回合末就减掉 1，所以 N=3 是「第 4 回合起可用」
+    for (const id of Object.keys(u.skillCooldown)) {
+      u.skillCooldown[id] = Math.max(0, (u.skillCooldown[id] ?? 0) - 1);
+    }
   }
 
   if (state.round > rules.maxRound) {
@@ -249,6 +254,10 @@ export function step(state: BattleState, cmd: BattleCommand): StepOutcome {
     }
     if (def.maxUses > 0) {
       actor.skillUsesLeft[def.id] = Math.max(0, (actor.skillUsesLeft[def.id] ?? 0) - 1);
+    }
+    // 冷却从施放当回合末开始计（ADR-031）
+    if ((def.cooldown ?? 0) > 0) {
+      actor.skillCooldown[def.id] = Math.floor(def.cooldown!);
     }
 
     push(cmd.action === 'attack' ? 'attack' : 'skill_use', {

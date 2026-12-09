@@ -85,6 +85,17 @@ export interface SkillDef {
    * 真需要时再加数组，先不为不存在的需求付复杂度。
    */
   status?: StatusEffectRef;
+  /**
+   * 冷却回合数（ADR-031）。0 或省略表示无冷却。
+   *
+   * 口径：施放当回合末开始计，冷却 N 表示**第 N+1 回合起**可再用。
+   * 例：第 1 回合放，N=3 → 第 1 回合末剩 2、第 2 回合末剩 1、第 3 回合末归零，
+   * 第 4 回合可用。
+   *
+   * 为什么从「每场 N 次」改成冷却：30 回合的战斗里每场 2 次等于技能只占 6% 的行动，
+   * 那不是战术选择，是一场两次的纪念品（实测数据见 docs/00 会话恢复卡）。
+   */
+  cooldown?: number;
 }
 
 /** 技能附带的状态：这里只放「施加强度」，数值口径在 StatusDef 里 */
@@ -124,6 +135,8 @@ export interface UnitState {
   morale: number;
   /** 每个技能的剩余次数 */
   skillUsesLeft: Record<string, number>;
+  /** 每个技能的剩余冷却回合数（0 或缺失 = 可用，ADR-031） */
+  skillCooldown: Record<string, number>;
   shield: number;
   /** 减伤万分比（技能效果叠加，乘算前先线性相加后按乘算处理） */
   damageTakenDownBp: number;
@@ -239,6 +252,7 @@ export type IllegalReason =
   | 'not_your_turn'
   | 'skill_not_owned'
   | 'skill_exhausted'
+  | 'skill_cooling'
   | 'morale_insufficient'
   | 'no_target'
   | 'bad_target'
@@ -251,6 +265,8 @@ export interface LegalAction {
   skillId?: string;
   /** 需要消耗的士气，供前端置灰与提示 */
   moraleCost: number;
+  /** 剩余冷却回合数，0 表示可用 */
+  cooldown?: number;
   /** 该动作的合法目标槽位（已按技能作用域解析） */
   targetSlots: number[];
   legal: boolean;

@@ -32,7 +32,7 @@ const SKILLS: Record<string, SkillDef> = {
   atk_basic: { id: 'atk_basic', name: '普攻', kind: 'physical', target: 'active', moraleCost: 0, maxUses: 0, power: 10000 },
   guanyu_a: { id: 'guanyu_a', name: '青龙偃月', kind: 'physical', target: 'active', moraleCost: 1, maxUses: 2, power: 18000 },
   guanyu_b: { id: 'guanyu_b', name: '武圣', kind: 'physical', target: 'active', moraleCost: 2, maxUses: 1, power: 22000 },
-  zhaoyun_a: { id: 'zhaoyun_a', name: '七进七出', kind: 'physical', target: 'active', moraleCost: 1, maxUses: 2, power: 13500, hits: 3 },
+  zhaoyun_a: { id: 'zhaoyun_a', name: '七进七出', kind: 'physical', target: 'active', moraleCost: 1, maxUses: 2, power: 13500, hits: 3, cooldown: 3 },
   zhangfei_b: { id: 'zhangfei_b', name: '燕人咆哮', kind: 'physical', target: 'all_enemy', moraleCost: 2, maxUses: 1, power: 9000 },
   huatuo_a: { id: 'huatuo_a', name: '青囊', kind: 'heal', target: 'all_ally', moraleCost: 1, maxUses: 2, power: 2500 },
   huangzhong_a: { id: 'huangzhong_a', name: '百步穿杨', kind: 'physical', target: 'back_row', moraleCost: 1, maxUses: 2, power: 16000 },
@@ -207,6 +207,67 @@ describe('T-22 · init（快照 → 状态、行动条）', () => {
     expect(slot).toBe(5); // 候补队首 = 马超 90
     const newcomer = state.units.find((u) => u.side === 'enemy' && u.slot === 5)!;
     expect(newcomer.actedThisRound).toBe(true);
+  });
+});
+
+describe('T-24 · 技能冷却（ADR-031）', () => {
+  it('冷却 3 回合：施放当回合末开始计，第 4 回合起可再用', () => {
+    let s = initBattle(fullInit());
+    const first = nextActor(s)!;
+    expect(first.name).toBe('赵云');
+
+    const res = step(s, {
+      commandId: 'cd1',
+      expectedVersion: s.version,
+      actorSlot: first.slot,
+      action: 'skill',
+      skillId: 'zhaoyun_a',
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    s = res.state;
+
+    const me = () => s.units.find((u) => u.side === 'ally' && u.slot === 0)!;
+    expect(me().skillCooldown.zhaoyun_a).toBe(3);
+
+    while (s.round === 1) s = guardStep(s);
+    expect(me().skillCooldown.zhaoyun_a).toBe(2);
+    while (s.round === 2) s = guardStep(s);
+    expect(me().skillCooldown.zhaoyun_a).toBe(1);
+    while (s.round === 3) s = guardStep(s);
+    expect(me().skillCooldown.zhaoyun_a).toBe(0);
+
+    // 第 4 回合真的能再放
+    while (!(nextActor(s)!.side === 'ally' && nextActor(s)!.slot === 0)) s = guardStep(s);
+    const again = step(s, {
+      commandId: 'cd2',
+      expectedVersion: s.version,
+      actorSlot: 0,
+      action: 'skill',
+      skillId: 'zhaoyun_a',
+    });
+    expect(again.ok).toBe(true);
+  });
+
+  it('冷却中被拒，理由与可用回合数一起给前端', () => {
+    const state = initBattle(fullInit());
+    const actor = nextActor(state)!;
+    actor.skillCooldown.zhaoyun_a = 2;
+
+    const res = step(state, {
+      commandId: 'cd3',
+      expectedVersion: state.version,
+      actorSlot: actor.slot,
+      action: 'skill',
+      skillId: 'zhaoyun_a',
+    });
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.reason).toBe('skill_cooling');
+
+    const listed = listLegalActions(state, actor.slot).find((a) => a.skillId === 'zhaoyun_a')!;
+    expect(listed.legal).toBe(false);
+    expect(listed.reason).toBe('skill_cooling');
+    expect(listed.cooldown).toBe(2);
   });
 });
 

@@ -65,8 +65,16 @@ export const SkillSchema = z.object({
   target: TargetScopeSchema,
   /** 士气消耗：0 = 普攻，1 = 主动 A，2 = 主动 B，5 = 觉醒 */
   moraleCost: z.number().int().min(0).max(5),
-  /** 每场可用次数；0 表示不限（普攻与被动） */
+  /**
+   * 每场可用次数；0 表示不限（普攻、被动，以及改用冷却制的主动技）。
+   * 觉醒仍用次数制（每场 1 次），不必与冷却混用。
+   */
   maxUses: z.number().int().min(0).max(9),
+  /**
+   * 冷却回合数（ADR-031）。主动技用冷却制后 maxUses 置 0。
+   * 口径：施放当回合末开始计，N 表示第 N+1 回合起可用。
+   */
+  cooldown: z.number().int().min(0).max(9).optional(),
   effects: z.array(EffectNodeSchema).min(1).max(4),
 });
 

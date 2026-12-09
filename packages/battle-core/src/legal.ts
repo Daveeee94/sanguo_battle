@@ -142,8 +142,14 @@ export function usesLeftOf(unit: UnitState, def: SkillDef): number {
   return unit.skillUsesLeft[def.id] ?? 0;
 }
 
+/** 剩余冷却回合数；0 表示现在可用（ADR-031） */
+export function cooldownOf(unit: UnitState, def: SkillDef): number {
+  return Math.max(0, unit.skillCooldown[def.id] ?? 0);
+}
+
 function skillIllegalReason(state: BattleState, unit: UnitState, def: SkillDef): IllegalReason | null {
   if (usesLeftOf(unit, def) <= 0) return 'skill_exhausted';
+  if (cooldownOf(unit, def) > 0) return 'skill_cooling';
   if (unit.morale < def.moraleCost) return 'morale_insufficient';
   if (resolveTargets(state, unit, def).length === 0) return 'no_target';
   return null;
@@ -176,6 +182,7 @@ export function listLegalActions(state: BattleState, actorSlot: number): LegalAc
       action: awaken ? 'awaken' : 'skill',
       skillId: def.id,
       moraleCost: def.moraleCost,
+      cooldown: cooldownOf(actor, def),
       targetSlots: resolveTargets(state, actor, def).map((t) => t.slot),
       legal: reason === null,
       reason: reason ?? undefined,

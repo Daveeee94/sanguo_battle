@@ -19,7 +19,7 @@
     "kind": "physical",
     "target": "active",
     "moraleCost": 1,
-    "maxUses": 2,
+    "maxUses": 0,
     "effects": [
       {
         "type": "damage",
@@ -31,7 +31,8 @@
         "chance": 5000,
         "duration": 1
       }
-    ]
+    ],
+    "cooldown": 3
   },
   {
     "id": "guanyu_b",
@@ -39,13 +40,14 @@
     "kind": "physical",
     "target": "active",
     "moraleCost": 2,
-    "maxUses": 1,
+    "maxUses": 0,
     "effects": [
       {
         "type": "damage",
         "power": 22000
       }
-    ]
+    ],
+    "cooldown": 3
   },
   {
     "id": "zhaoyun_a",
@@ -53,14 +55,15 @@
     "kind": "physical",
     "target": "active",
     "moraleCost": 1,
-    "maxUses": 2,
+    "maxUses": 0,
     "effects": [
       {
         "type": "damage",
         "power": 13500,
         "hits": 3
       }
-    ]
+    ],
+    "cooldown": 3
   },
   {
     "id": "zhaoyun_b",
@@ -68,13 +71,14 @@
     "kind": "buff",
     "target": "self",
     "moraleCost": 2,
-    "maxUses": 1,
+    "maxUses": 0,
     "effects": [
       {
         "type": "morale_delta",
         "amount": 2
       }
-    ]
+    ],
+    "cooldown": 3
   },
   {
     "id": "zhangfei_a",
@@ -82,7 +86,7 @@
     "kind": "buff",
     "target": "all_enemy",
     "moraleCost": 1,
-    "maxUses": 1,
+    "maxUses": 0,
     "effects": [
       {
         "type": "status",
@@ -90,7 +94,8 @@
         "chance": 9500,
         "duration": 1
       }
-    ]
+    ],
+    "cooldown": 3
   },
   {
     "id": "zhangfei_b",
@@ -98,13 +103,14 @@
     "kind": "physical",
     "target": "all_enemy",
     "moraleCost": 2,
-    "maxUses": 1,
+    "maxUses": 0,
     "effects": [
       {
         "type": "damage",
         "power": 9000
       }
-    ]
+    ],
+    "cooldown": 3
   },
   {
     "id": "huatuo_a",
@@ -112,13 +118,14 @@
     "kind": "heal",
     "target": "all_ally",
     "moraleCost": 1,
-    "maxUses": 2,
+    "maxUses": 0,
     "effects": [
       {
         "type": "heal",
         "power": 2500
       }
-    ]
+    ],
+    "cooldown": 3
   },
   {
     "id": "machao_a",
@@ -126,13 +133,14 @@
     "kind": "physical",
     "target": "all_enemy",
     "moraleCost": 2,
-    "maxUses": 1,
+    "maxUses": 0,
     "effects": [
       {
         "type": "damage",
         "power": 9000
       }
-    ]
+    ],
+    "cooldown": 3
   },
   {
     "id": "machao_b",
@@ -140,13 +148,14 @@
     "kind": "physical",
     "target": "active",
     "moraleCost": 1,
-    "maxUses": 2,
+    "maxUses": 0,
     "effects": [
       {
         "type": "damage",
         "power": 15000
       }
-    ]
+    ],
+    "cooldown": 3
   },
   {
     "id": "huangzhong_a",
@@ -154,13 +163,14 @@
     "kind": "physical",
     "target": "back_row",
     "moraleCost": 1,
-    "maxUses": 2,
+    "maxUses": 0,
     "effects": [
       {
         "type": "damage",
         "power": 20000
       }
-    ]
+    ],
+    "cooldown": 3
   },
   {
     "id": "huangzhong_b",
@@ -168,13 +178,14 @@
     "kind": "physical",
     "target": "all_enemy",
     "moraleCost": 2,
-    "maxUses": 1,
+    "maxUses": 0,
     "effects": [
       {
         "type": "damage",
         "power": 8000
       }
-    ]
+    ],
+    "cooldown": 3
   },
   {
     "id": "r_slash",
@@ -182,13 +193,14 @@
     "kind": "physical",
     "target": "active",
     "moraleCost": 1,
-    "maxUses": 2,
+    "maxUses": 0,
     "effects": [
       {
         "type": "damage",
         "power": 11000
       }
-    ]
+    ],
+    "cooldown": 3
   },
   {
     "id": "r_guard",
@@ -196,13 +208,14 @@
     "kind": "buff",
     "target": "self",
     "moraleCost": 1,
-    "maxUses": 1,
+    "maxUses": 0,
     "effects": [
       {
         "type": "shield",
         "power": 800,
         "duration": 1
       }
-    ]
+    ],
+    "cooldown": 3
   }
 ]
