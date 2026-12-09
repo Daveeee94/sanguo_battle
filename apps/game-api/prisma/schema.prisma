@@ -25,6 +25,9 @@ datasource db {
 model Account {
   id            String    @id @db.Char(26)
   kind          String    @default("guest") @db.VarChar(16) // guest | bound
+  /// 游客身份的设备绑定：docs/05「同设备重复调用返回同一账号」的落地依据
+  /// 可空——种子数据的内置对手没有设备；绑定账号后可保留亦可清空
+  deviceId      String?   @unique @map("device_id") @db.VarChar(64)
   sessionEpoch  Int       @default(1) @map("session_epoch")
   lastLoginAt   DateTime? @map("last_login_at") @db.DateTime(3)
   createdAt     DateTime  @default(now()) @map("created_at") @db.DateTime(3)
