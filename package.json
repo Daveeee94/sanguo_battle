@@ -2,7 +2,7 @@
   "name": "sanguo-battle",
   "version": "0.1.0",
   "private": true,
-  "description": "《三国陷阵》垂直切片 Demo（T-01 脚手架）",
+  "description": "《三国陷阵》垂直切片 Demo",
   "engines": {
     "node": ">=22.0.0"
   },
@@ -14,7 +14,8 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
+    "lint": "eslint . && npm run lint:boundary",
+    "lint:boundary": "node tools/scripts/check-boundary.mjs",
     "test": "vitest run --passWithNoTests",
     "test:api": "vitest run apps/game-api --passWithNoTests",
     "test:battle": "vitest run packages/battle-core --passWithNoTests",
