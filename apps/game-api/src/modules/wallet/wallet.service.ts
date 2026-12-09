@@ -71,58 +71,69 @@ export class WalletService {
    * 幂等：同 txnId 重放返回当前余额，不产生第二笔流水。
    */
   async change(input: ChangeAssetInput): Promise<{ assetId: AssetId; balance: number }[]> {
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await this.applyLines(tx as unknown as PrismaClient, input);
+      });
+    } catch (e) {
+      // 并发同键：唯一索引冲突视为已处理，读回当前值（幂等）
+      if (isUniqueViolation(e)) return this.getBalances(input.playerId);
+      throw e;
+    }
+    return this.getBalances(input.playerId);
+  }
+
+  /**
+   * 在**调用方的事务**内变动资产。
+   * 养成这类「扣钱 + 改角色」必须同事务，否则会出现钱扣了级没升。
+   */
+  async changeInTx(tx: PrismaClient, input: ChangeAssetInput): Promise<void> {
+    await this.applyLines(tx, input);
+  }
+
+  private async applyLines(tx: PrismaClient, input: ChangeAssetInput): Promise<void> {
     const { playerId, txnId, reason, lines, configVersion } = input;
     if (lines.length === 0) throw new AppError('BAD_REQUEST', 'lines 不能为空');
     if (lines.some((l) => l.delta === 0)) throw new AppError('BAD_REQUEST', 'delta 不能为 0');
 
-    try {
-      await this.prisma.$transaction(async (tx) => {
-        // 幂等：先查该 txnId 是否已落过账
-        const existed = await tx.assetLedger.count({ where: { playerId, txnId } });
-        if (existed > 0) return;
+    // 幂等：先查该 txnId 是否已落过账
+    const existed = await tx.assetLedger.count({ where: { playerId, txnId } });
+    if (existed > 0) return;
 
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i]!;
-          const wallet = await tx.wallet.findUnique({
-            where: { playerId_assetId: { playerId, assetId: line.assetId } },
-          });
-          if (!wallet) throw insufficientAsset(`未持有资产 ${line.assetId}`);
-
-          const current = Number(wallet.balance);
-          const next = current + line.delta;
-          if (line.delta < 0 && current + line.delta < 0) {
-            throw insufficientAsset(`${line.assetId} 不足：需要 ${-line.delta}，现有 ${current}`);
-          }
-
-          // CAS：版本不匹配说明有人先改了，整笔回滚
-          const updated = await tx.wallet.updateMany({
-            where: { playerId, assetId: line.assetId, version: wallet.version },
-            data: { balance: BigInt(next), version: { increment: 1 } },
-          });
-          if (updated.count === 0) throw staleVersion(`资产 ${line.assetId} 版本冲突`);
-
-          await tx.assetLedger.create({
-            data: {
-              id: newUlid(),
-              playerId,
-              txnId,
-              lineNo: i,
-              assetId: line.assetId,
-              deltaAmount: BigInt(line.delta),
-              balanceAfter: BigInt(next),
-              reason,
-              configVersion: configVersion ?? null,
-            },
-          });
-        }
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]!;
+      const wallet = await tx.wallet.findUnique({
+        where: { playerId_assetId: { playerId, assetId: line.assetId } },
       });
-    } catch (e) {
-      // 并发同键：唯一索引冲突视为已处理，读回当前值（幂等）
-      if (isUniqueViolation(e)) return this.getBalances(playerId);
-      throw e;
-    }
+      if (!wallet) throw insufficientAsset(`未持有资产 ${line.assetId}`);
 
-    return this.getBalances(playerId);
+      const current = Number(wallet.balance);
+      const next = current + line.delta;
+      if (line.delta < 0 && next < 0) {
+        throw insufficientAsset(`${line.assetId} 不足：需要 ${-line.delta}，现有 ${current}`);
+      }
+
+      // CAS：版本不匹配说明有人先改了，整笔回滚
+      const updated = await tx.wallet.updateMany({
+        where: { playerId, assetId: line.assetId, version: wallet.version },
+        data: { balance: BigInt(next), version: { increment: 1 } },
+      });
+      if (updated.count === 0) throw staleVersion(`资产 ${line.assetId} 版本冲突`);
+
+      await tx.assetLedger.create({
+        data: {
+          id: newUlid(),
+          playerId,
+          txnId,
+          lineNo: i,
+          assetId: line.assetId,
+          deltaAmount: BigInt(line.delta),
+          balanceAfter: BigInt(next),
+          reason,
+          configVersion: configVersion ?? null,
+        },
+      });
+    }
   }
 
   /** 便捷：单资产扣款 */
