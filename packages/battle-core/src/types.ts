@@ -67,6 +67,12 @@ export interface SkillDef {
   power: number;
   /** 命中率万分比（状态类） */
   chanceBp?: number;
+  /**
+   * 段数，默认 1。
+   * 多段技能（赵云「七进七出」3 段）由服务端把配置的第一个 damage 节点
+   * 摊平成「power × hits」，核心不解析 effects 树。
+   */
+  hits?: number;
 }
 
 /** 单个战斗单位的运行时状态 */
@@ -88,8 +94,27 @@ export interface UnitState {
   /** 减伤万分比（技能效果叠加，乘算前先线性相加后按乘算处理） */
   damageTakenDownBp: number;
   damageTakenUpBp: number;
+  /** 身法：行动条推进的步长依据 */
+  speed: number;
   /** 行动条位置：值越小越先手（由身法换算） */
   actionValue: number;
+  /** 状态列表：DoT / 护盾 / 控制（ADR-026：DoT 数值施加时快照） */
+  statuses: ActiveStatus[];
+  /** 本回合是否已行动（用于判定「回合」= 双方各行动一次） */
+  actedThisRound: boolean;
+}
+
+export interface ActiveStatus {
+  /** 对应 StatusDef.id：burn / poison / bleed / shield / stun / taunt */
+  id: string;
+  /** 剩余回合数，回合末递减，为 0 时移除 */
+  remainingRounds: number;
+  /** 层数（流血最多 3 层，ADR-026） */
+  stacks: number;
+  /** DoT 固定值：施加瞬间快照，施法者阵亡后照常结算 */
+  dotPerRound?: number;
+  /** 护盾值：取最高不叠加（ADR-026） */
+  shield?: number;
 }
 
 export interface BattleState {
@@ -106,6 +131,13 @@ export interface BattleState {
   /** 事件序号 */
   eventSeq: number;
   winner?: Side | 'draw';
+  /**
+   * 开战快照：属性、技能、克制矩阵、规则覆盖。
+   * 战斗状态的**唯一属性来源**——UnitState 只存会变的东西，
+   * 不变的（武力/统率/技能定义/矩阵）一律回查快照，避免双份数据漂移。
+   * ⚠️ 含 seed，对外序列化时必须走 DTO 白名单（HR-04）。
+   */
+  init: BattleInit;
 }
 
 export interface BattleCommand {
@@ -118,9 +150,34 @@ export interface BattleCommand {
   swapSlot?: number;
 }
 
+/** 事件阶段：前端按此选动画，前后端共用同一串字面 */
+export type BattlePhase =
+  | 'battle_start'
+  | 'round_start'
+  | 'turn_start'
+  | 'attack'
+  | 'skill_use'
+  | 'damage'
+  | 'crit'
+  | 'shield_gain'
+  | 'shield_absorb'
+  | 'heal'
+  | 'morale_change'
+  | 'death'
+  | 'refill'
+  | 'swap'
+  | 'defend'
+  | 'round_end'
+  | 'battle_end';
+
 export interface BattleEvent {
   seq: number;
-  phase: string;
+  phase: BattlePhase;
+  /**
+   * 槽号在双方之间是重号的（我方 0 号与敌方 0 号同时存在），
+   * 所以事件必须带 side，否则前端把「刘备受伤」画到「曹操受伤」上。
+   */
+  side?: Side;
   sourceSlot?: number;
   targetSlot?: number;
   value?: number;
@@ -132,6 +189,34 @@ export interface StepResult {
   events: BattleEvent[];
 }
 
+/** 指令被拒的全部理由。字符串联合而非错误码数字，便于日志直接读（ADR-019） */
+export type IllegalReason =
+  | 'battle_over'
+  | 'version_mismatch'
+  | 'not_your_turn'
+  | 'skill_not_owned'
+  | 'skill_exhausted'
+  | 'morale_insufficient'
+  | 'no_target'
+  | 'bad_target'
+  | 'swap_unavailable'
+  | 'swap_self';
+
+/** listLegalActions 的一条候选 */
+export interface LegalAction {
+  action: BattleAction;
+  skillId?: string;
+  /** 需要消耗的士气，供前端置灰与提示 */
+  moraleCost: number;
+  /** 该动作的合法目标槽位（已按技能作用域解析） */
+  targetSlots: number[];
+  legal: boolean;
+  reason?: IllegalReason;
+}
+
+/** step 的结果：要么推进成功，要么被拒且状态不变 */
+export type StepOutcome = ({ ok: true } & StepResult) | { ok: false; reason: IllegalReason };
+
 /** 规则常量集合（可被 BattleInit.rules 覆盖，用于版本化与 A/B） */
 export interface RuleSet {
   slotCount: number;
@@ -141,6 +226,17 @@ export interface RuleSet {
   basicAttackMorale: number;
   /** 暴击倍率万分比：15000 = 1.5 倍，**只乘一次**（ADR-027） */
   critMultiplierBp: number;
+  /**
+   * 普攻/技能的暴击率万分比（1000 = 10%）。
+   * ⚠️ D12 未裁决：PRD 与 D01–D03 只规定了暴击**倍率**，没规定**触发率**。
+   * 按 HR-06 先做成开关，默认值不代表定案，`docs/00 §7` 已登记。
+   */
+  critRateBp: number;
+  /**
+   * 防御指令：获得「自身最大兵力 × 该万分比」的护盾（走 applyShield，取最高）。
+   * ⚠️ D13 未裁决：PRD 只列出「防御」这个指令，未定义效果。同样走开关。
+   */
+  defendShieldBp: number;
   /** 伤害下限，防无敌坦克（ADR-027） */
   damageFloor: number;
   /** 随机浮动区间万分比 */

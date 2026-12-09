@@ -9,7 +9,7 @@
  * **改这里等于改规则**：必须同步 docs/00 加 ADR，并在 07 补回归用例。
  */
 
-import type { RuleSet } from './types';
+import type { RuleSet, SkillDef } from './types';
 
 export const DEFAULT_RULES: RuleSet = {
   slotCount: 6,
@@ -22,6 +22,12 @@ export const DEFAULT_RULES: RuleSet = {
 
   // 暴击：只乘一次（ADR-027）。乘两次会得到 2.25 倍，让"堆暴击"成为唯一解
   critMultiplierBp: 15000,
+
+  // ⚠️ D12 未裁决：暴击率 PRD 未定义，这里是开关默认值 10%，不代表定案
+  critRateBp: 1000,
+
+  // ⚠️ D13 未裁决：防御效果 PRD 未定义，这里默认「获得 15% 最大兵力的护盾」
+  defendShieldBp: 1500,
 
   // 伤害下限 1：防"减伤叠加后归零"导致的无敌坦克（ADR-027）
   damageFloor: 1,
@@ -43,6 +49,28 @@ export const MORALE_COST = {
   activeB: 2,
   awaken: 5,
 } as const;
+
+/**
+ * 普攻：不进配置表，由核心内建。
+ *
+ * 为什么不让每名武将的技能列表里带一遍普攻：普攻是**规则**不是内容，
+ * 101 名武将各写一份只会写出 101 种「普攻」。`content/skills.json` 里的
+ * `atk_basic` 保留给前端文案与图鉴展示，数值必须与本常量同源
+ * （由 `content-pipeline verify` 交叉校验）。
+ */
+export const BASIC_ATTACK: SkillDef = {
+  id: 'basic',
+  name: '普攻',
+  kind: 'physical',
+  target: 'active',
+  moraleCost: MORALE_COST.basic,
+  maxUses: 0,
+  power: 10000,
+  hits: 1,
+};
+
+/** 流血状态下治疗效率减半（D03 裁决：治疗受流血影响） */
+export const BLEED_HEAL_EFFICIENCY_BP = 5000;
 
 /** 适性档位 → 属性发挥万分比（PRD：S/A/B/C = 100/92/84/75%） */
 export const APTITUDE_RATE_BP = {
