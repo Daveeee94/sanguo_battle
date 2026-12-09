@@ -1,5 +1,5 @@
 {
-  "version": "cfg-2026-12-09.3",
+  "version": "cfg-2026-12-09.4",
   "heroes": [
     {
       "id": "guanyu",
@@ -530,8 +530,8 @@
       "kind": "dot",
       "duration": 3,
       "maxStacks": 1,
-      "dotBase": "caster_force",
-      "dotPct": 800
+      "dotBase": "target_max_troops",
+      "dotPct": 400
     },
     {
       "id": "poison",

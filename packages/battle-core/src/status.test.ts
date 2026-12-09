@@ -32,9 +32,9 @@ const MATRIX = Object.fromEntries(ARMS.map((a) => [a, Object.fromEntries(ARMS.ma
   Record<Arm, number>
 >;
 
-/** 与 content/statuses.json 同字面 */
+/** 与 content/statuses.json 同字面（burn 已于 cfg-2026-12-09.4 改为按目标最大兵力 4%） */
 const STATUSES: Record<string, StatusDef> = {
-  burn: { id: 'burn', name: '灼烧', kind: 'dot', duration: 3, maxStacks: 1, dotBase: 'caster_force', dotPct: 800 },
+  burn: { id: 'burn', name: '灼烧', kind: 'dot', duration: 3, maxStacks: 1, dotBase: 'target_max_troops', dotPct: 400 },
   poison: { id: 'poison', name: '中毒', kind: 'dot', duration: 3, maxStacks: 1, dotBase: 'target_max_troops', dotPct: 500 },
   bleed: { id: 'bleed', name: '流血', kind: 'dot', duration: 2, maxStacks: 3, dotBase: 'target_max_troops', dotPct: 300 },
   stun: { id: 'stun', name: '震慑', kind: 'control', duration: 1, maxStacks: 1 },
@@ -112,7 +112,11 @@ function collect(): { push: (p: BattlePhase) => void; phases: BattlePhase[] } {
 
 describe('T-25 · status（DoT 快照与结算顺序）', () => {
   it('DoT 三种基数各自算对：施法者武力 / 目标最大兵力 / 目标当前兵力', () => {
-    expect(dotValueOf(STATUSES.burn!, { force: 96 }, { maxTroops: 9800, troops: 9800 })).toBe(7);
+    // caster_force：武力 96 × 8% = 7（旧口径，保留算式验证）
+    expect(
+      dotValueOf({ ...STATUSES.burn!, dotBase: 'caster_force', dotPct: 800 }, { force: 96 }, { maxTroops: 9800, troops: 9800 }),
+    ).toBe(7);
+    expect(dotValueOf(STATUSES.burn!, undefined, { maxTroops: 9800, troops: 9800 })).toBe(392);
     expect(dotValueOf(STATUSES.poison!, undefined, { maxTroops: 9800, troops: 5000 })).toBe(490);
     expect(
       dotValueOf(
@@ -156,23 +160,23 @@ describe('T-25 · status（DoT 快照与结算顺序）', () => {
 
   it('DoT 数值是施加瞬间的快照：施法者阵亡后照常结算', () => {
     const state = initBattle(twoVTwo());
-    const caster = unitOf(state, 'ally', 1); // 关羽 武力 96
-    const target = unitOf(state, 'enemy', 0);
+    const caster = unitOf(state, 'ally', 1); // 关羽
+    const target = unitOf(state, 'enemy', 0); // 廖化，最大兵力 7200
 
     applyStatus(state, caster, target, { id: 'burn', chanceBp: 10000, duration: 3, stacks: 1 }, ALWAYS, noop);
     const snapshot = statusOf(target, 'burn')!.dotPerRound;
-    expect(snapshot).toBe(7);
+    expect(snapshot).toBe(288); // 7200 × 4%
 
-    // 施法者阵亡 + 武力归零，快照不该变
+    // 施法者阵亡 + 武力归零，快照不该变（基数早已换成目标兵力，但口径要对）
     caster.alive = false;
     caster.troops = 0;
     state.init.ally[1]!.stats.force = 0;
-    expect(statusOf(target, 'burn')!.dotPerRound).toBe(7);
+    expect(statusOf(target, 'burn')!.dotPerRound).toBe(288);
 
     const { push } = collect();
     target.troops = 7000;
     tickStatuses(state, DEFAULT_RULES, push);
-    expect(target.troops).toBe(7000 - 7);
+    expect(target.troops).toBe(7000 - 288);
   });
 
   it('回合末按固定顺序结算：灼烧 → 中毒 → 流血 → 过期', () => {
@@ -189,9 +193,9 @@ describe('T-25 · status（DoT 快照与结算顺序）', () => {
 
     const dots = phases.filter((p) => p === 'dot');
     expect(dots).toHaveLength(2); // burn 与 poison 各一次，bleed 没有
-    // 顺序 = statusOrder：先 burn（7）再 poison（廖化最大兵力 7200 × 5% = 360）
+    // 顺序 = statusOrder：先 burn（7200×4% = 288）再 poison（7200×5% = 360）
     expect(target.maxTroops).toBe(7200);
-    expect(target.troops).toBe(7000 - 7 - 360);
+    expect(target.troops).toBe(7000 - 288 - 360);
   });
 
   it('状态到期：duration 1 在回合末移除并给出事件', () => {

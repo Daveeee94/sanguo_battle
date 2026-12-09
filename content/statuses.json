@@ -5,8 +5,8 @@
     "kind": "dot",
     "duration": 3,
     "maxStacks": 1,
-    "dotBase": "caster_force",
-    "dotPct": 800
+    "dotBase": "target_max_troops",
+    "dotPct": 400
   },
   {
     "id": "poison",

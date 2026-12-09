@@ -1,6 +1,6 @@
 {
-  "contentVersion": "cfg-2026-12-09.3",
-  "builtAt": "2026-12-09T07:38:11.548Z",
+  "contentVersion": "cfg-2026-12-09.4",
+  "builtAt": "2026-12-09T08:17:56.315Z",
   "files": [
     {
       "path": "heroes.json",
@@ -14,8 +14,8 @@
     },
     {
       "path": "statuses.json",
-      "sha256": "0480e83719ed1553548b6f4afba3d9007fa7a02e5513b2388388128dd1368b93",
-      "bytes": 705
+      "sha256": "7a73db22fdf78d95046a69843f3f4063144f6ed70894cbf5148e97dd07e972e1",
+      "bytes": 710
     },
     {
       "path": "stages.json",
@@ -44,8 +44,8 @@
     },
     {
       "path": "bundle.json",
-      "sha256": "53cb66eb9dc3a54027b350f9536ef4c5bd8093b904c21fc071350220b8753ebc",
-      "bytes": 17460
+      "sha256": "f8d9328e19ecf6632838501c1b7f00ab854d543078c25cbaf8b61ed64b76367e",
+      "bytes": 17465
     }
   ]
 }
