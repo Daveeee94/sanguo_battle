@@ -1,16 +1,16 @@
 {
-  "contentVersion": "cfg-2026-12-09.2",
-  "builtAt": "2026-12-09T07:32:29.419Z",
+  "contentVersion": "cfg-2026-12-09.3",
+  "builtAt": "2026-12-09T07:38:11.548Z",
   "files": [
     {
       "path": "heroes.json",
-      "sha256": "7493679e97fee43f80b0ec041f83b61c6492771ce80ae58c97946fdeadeffd01",
-      "bytes": 4024
+      "sha256": "df3a5a011e64a2af77f0a08ec195c4d24310e893bbc33a3a5ac0848b8bb22add",
+      "bytes": 5319
     },
     {
       "path": "skills.json",
-      "sha256": "64e6b770c3403c5c6e7d35ed5c24ca9108f814e235051a48e1b5a211559c3731",
-      "bytes": 2983
+      "sha256": "fd101576ae1f041c335a67a5d896b5844ea4f4073ea72665d5b727b12b876b6b",
+      "bytes": 3452
     },
     {
       "path": "statuses.json",
@@ -29,8 +29,8 @@
     },
     {
       "path": "pools.json",
-      "sha256": "05679686ffd26bac1fa83454c5839b165561073e857e12c9f7b61e1674d68dba",
-      "bytes": 506
+      "sha256": "ff4e76692edce50401531fd787534ac98fc3f4e3152ed1cce89b505cc3cfae4b",
+      "bytes": 541
     },
     {
       "path": "codex.json",
@@ -44,8 +44,8 @@
     },
     {
       "path": "bundle.json",
-      "sha256": "aca73f85db4bc8c36a6ae33e6eb777838138826db935580436d3c34e3d8ace8c",
-      "bytes": 15430
+      "sha256": "53cb66eb9dc3a54027b350f9536ef4c5bd8093b904c21fc071350220b8753ebc",
+      "bytes": 17460
     }
   ]
 }

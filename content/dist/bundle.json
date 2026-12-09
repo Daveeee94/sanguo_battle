@@ -1,5 +1,5 @@
 {
-  "version": "cfg-2026-12-09.2",
+  "version": "cfg-2026-12-09.3",
   "heroes": [
     {
       "id": "guanyu",
@@ -228,6 +228,80 @@
         "wuhu"
       ],
       "source": "常驻招募"
+    },
+    {
+      "id": "liaohua",
+      "name": "廖化",
+      "rarity": "R",
+      "faction": "shu",
+      "arm": "spear",
+      "role": "前锋",
+      "base": {
+        "force": 72,
+        "command": 68,
+        "intellect": 55,
+        "speed": 66,
+        "troops": 7200
+      },
+      "growth": {
+        "force": 2,
+        "command": 2,
+        "intellect": 1,
+        "speed": 2,
+        "troops": 130
+      },
+      "aptitude": {
+        "spear": "A",
+        "cavalry": "B",
+        "bow": "C",
+        "strategy": "C",
+        "siege": "C",
+        "exotic": "C"
+      },
+      "skillIds": [
+        "atk_basic",
+        "r_slash",
+        "r_guard"
+      ],
+      "bondIds": [],
+      "source": "主线"
+    },
+    {
+      "id": "zhoucang",
+      "name": "周仓",
+      "rarity": "R",
+      "faction": "shu",
+      "arm": "siege",
+      "role": "坦克",
+      "base": {
+        "force": 70,
+        "command": 74,
+        "intellect": 48,
+        "speed": 60,
+        "troops": 7600
+      },
+      "growth": {
+        "force": 2,
+        "command": 2,
+        "intellect": 1,
+        "speed": 1,
+        "troops": 140
+      },
+      "aptitude": {
+        "spear": "B",
+        "cavalry": "C",
+        "bow": "C",
+        "strategy": "C",
+        "siege": "A",
+        "exotic": "C"
+      },
+      "skillIds": [
+        "atk_basic",
+        "r_slash",
+        "r_guard"
+      ],
+      "bondIds": [],
+      "source": "主线"
     }
   ],
   "skills": [
@@ -417,6 +491,36 @@
           "hits": 1
         }
       ]
+    },
+    {
+      "id": "r_slash",
+      "name": "挥击",
+      "kind": "physical",
+      "target": "active",
+      "moraleCost": 1,
+      "maxUses": 2,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 11000,
+          "hits": 1
+        }
+      ]
+    },
+    {
+      "id": "r_guard",
+      "name": "据守",
+      "kind": "buff",
+      "target": "self",
+      "moraleCost": 1,
+      "maxUses": 1,
+      "effects": [
+        {
+          "type": "shield",
+          "power": 800,
+          "duration": 1
+        }
+      ]
     }
   ],
   "statuses": [
@@ -599,7 +703,9 @@
         "zhangfei",
         "huatuo",
         "machao",
-        "huangzhong"
+        "huangzhong",
+        "liaohua",
+        "zhoucang"
       ]
     }
   ],

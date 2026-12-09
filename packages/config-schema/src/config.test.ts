@@ -83,11 +83,7 @@ function fixture(): Record<string, unknown> {
     pools: [
       {
         id: 'standard', name: '招贤馆', costAssetId: 'recruit_ticket', costPerPull: 1,
-        rates: [
-          { rarity: 'R', rate: 6000 },
-          { rarity: 'SR', rate: 3000 },
-          { rarity: 'SSR', rate: 1000 },
-        ],
+        rates: [{ rarity: 'SSR', rate: 10000 }],
         pityThreshold: 60, pityGroupId: 'standard', heroIds: ['guanyu'],
       },
     ],
@@ -147,7 +143,7 @@ describe('T-07 · 配置 Schema 与跨表校验', () => {
 
   it('概率总和不是 10000 时拒绝（NFR-010）', () => {
     const f = fixture();
-    (f.pools as any)[0].rates[2].rate = 1500;
+    (f.pools as any)[0].rates[0].rate = 9000;
     const r = validateContent(f);
     expect(r.ok).toBe(false);
     expect(r.issues[0]?.message).toContain('10000');

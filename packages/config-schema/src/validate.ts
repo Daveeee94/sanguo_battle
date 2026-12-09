@@ -143,6 +143,21 @@ export function validateContent(raw: unknown): ValidateResult {
         issues.push({ path: `pools[${pi}].heroIds[${hi}]`, message: `武将不存在: ${hid}` });
       }
     });
+
+    // 每个声明了概率的稀有度，池内必须真有该档武将；否则抽到会无将可出
+    const poolRarities = new Set(
+      p.heroIds
+        .map((hid) => bundle.heroes.find((h) => h.id === hid)?.rarity)
+        .filter((r): r is NonNullable<typeof r> => r !== undefined),
+    );
+    for (const r of p.rates) {
+      if (r.rate > 0 && !poolRarities.has(r.rarity)) {
+        issues.push({
+          path: `pools[${pi}].rates`,
+          message: `概率包含 ${r.rarity}，但池内没有该稀有度武将`,
+        });
+      }
+    }
     // 保底阈值必须大于 0 才有意义；有保底时池内必须有可出 SSR 以上的概率
     if (p.pityThreshold > 0) {
       const hasHighRarity = p.rates.some(

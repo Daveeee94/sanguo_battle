@@ -175,5 +175,34 @@
         "power": 8000
       }
     ]
+  },
+  {
+    "id": "r_slash",
+    "name": "挥击",
+    "kind": "physical",
+    "target": "active",
+    "moraleCost": 1,
+    "maxUses": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 11000
+      }
+    ]
+  },
+  {
+    "id": "r_guard",
+    "name": "据守",
+    "kind": "buff",
+    "target": "self",
+    "moraleCost": 1,
+    "maxUses": 1,
+    "effects": [
+      {
+        "type": "shield",
+        "power": 800,
+        "duration": 1
+      }
+    ]
   }
 ]

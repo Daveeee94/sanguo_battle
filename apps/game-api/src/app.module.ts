@@ -6,10 +6,11 @@ import { AccountModule } from './modules/account/account.module';
 import { HeroModule } from './modules/hero/hero.module';
 import { FormationModule } from './modules/formation/formation.module';
 import { GrowthModule } from './modules/growth/growth.module';
+import { AcquisitionModule } from './modules/acquisition/acquisition.module';
 import { WalletModule } from './modules/wallet/wallet.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
-  imports: [PrismaModule, ConfigModule, CommonModule, WalletModule, AccountModule, HeroModule, FormationModule, GrowthModule],
+  imports: [PrismaModule, ConfigModule, CommonModule, WalletModule, AccountModule, HeroModule, FormationModule, GrowthModule, AcquisitionModule],
 })
 export class AppModule {}
