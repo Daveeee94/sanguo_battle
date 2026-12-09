@@ -1,21 +1,34 @@
 /**
- * 界面装配（T-33）
+ * 界面装配（T-33 / T-34）
  *
  * 每个函数只做一件事：把某一页的节点搭出来挂到 parent 上，返回根节点。
  * 页面之间**不互相引用**——跳转一律通过回调交回给 Bootstrap，
  * 否则「Boot 认识主城、主城认识图鉴」这种环形依赖会在第 8 个界面时失控。
  *
- * 这里刻意没有任何网络请求：T-33 的验收是「Boot → 主城能跳转」，
- * 把接口塞进来会让这一层的失败原因变得不可分辨（是界面错了还是接口挂了）。
+ * Boot 页多了一样东西：**连接状态**。
+ * 因为 T-34 的验收就是「跑通一次游客登录并在日志里看到 traceId」，
+ * 状态如果只存在 Console 里，玩家（和验收的人）看到的就只是一块静止的标题。
+ * 把 traceId 显示在界面上，出问题时能直接把那串交给后端查。
  */
 import { Node, UITransform } from 'cc';
 
 import { PALETTE, uiBackdrop, uiButton, uiLabel, uiNode } from './ui-kit';
 
+export type BootPhase = 'connecting' | 'ready' | 'error';
+
+export interface BootStatus {
+  phase: BootPhase;
+  /** 一句话状态，直接显示在界面上 */
+  label: string;
+  /** traceId 之类的排查信息，小字 */
+  detail?: string;
+}
+
 export interface ScreenHandlers {
   onEnterCity: () => void;
   onOpenCodex: () => void;
   onBackToCity: () => void;
+  onRetryConnect: () => void;
 }
 
 function designSize(parent: Node): { width: number; height: number } {
@@ -42,29 +55,64 @@ function shell(parent: Node, title: string, subtitle: string): Node {
   return page;
 }
 
-export function buildBootScreen(parent: Node, handlers: ScreenHandlers): Node {
-  const page = shell(parent, '三国陷阵', '垂直切片 Demo · 客户端已连通服务端前的第一屏');
+function phaseColor(phase: BootPhase) {
+  if (phase === 'ready') return PALETTE.accent;
+  if (phase === 'error') return PALETTE.warn;
+  return PALETTE.dim;
+}
 
-  const hint = uiLabel('Enter 确认 · Esc 返回', { fontSize: 18, color: PALETTE.dim });
-  hint.setPosition(0, -60, 0);
+export function buildBootScreen(parent: Node, handlers: ScreenHandlers, boot: BootStatus): Node {
+  const page = shell(parent, '三国陷阵', '垂直切片 Demo · 第一屏');
+
+  const status = uiLabel(boot.label, { fontSize: 22, color: phaseColor(boot.phase), width: 760 });
+  status.setPosition(0, 10, 0);
+  page.addChild(status);
+
+  if (boot.detail) {
+    const detail = uiLabel(boot.detail, { fontSize: 16, color: PALETTE.dim, width: 760 });
+    detail.setPosition(0, -28, 0);
+    page.addChild(detail);
+  }
+
+  const hint = uiLabel('Enter 确认 · Esc 返回', { fontSize: 16, color: PALETTE.dim });
+  hint.setPosition(0, -80, 0);
   page.addChild(hint);
 
-  const enter = uiButton('进入主城', handlers.onEnterCity, { width: 300, height: 72, fontSize: 28 });
-  enter.setPosition(0, -150, 0);
-  page.addChild(enter);
+  if (boot.phase === 'ready') {
+    const enter = uiButton('进入主城', handlers.onEnterCity, { width: 300, height: 72, fontSize: 28 });
+    enter.setPosition(0, -170, 0);
+    page.addChild(enter);
+  } else if (boot.phase === 'error') {
+    const retry = uiButton('重试连接', handlers.onRetryConnect, { width: 300, height: 72, fontSize: 28 });
+    retry.setPosition(0, -170, 0);
+    page.addChild(retry);
+  } else {
+    // 连接中不给按钮：能点但点了没反应，比没有按钮更让人困惑
+    const waiting = uiLabel('连接中 · 请稍候', { fontSize: 20, color: PALETTE.dim });
+    waiting.setPosition(0, -170, 0);
+    page.addChild(waiting);
+  }
 
   return page;
 }
 
-export function buildMainCityScreen(parent: Node, handlers: ScreenHandlers): Node {
-  const page = shell(parent, '主城', '此处是页面栈的根：ESC 不该把它关掉');
+export function buildMainCityScreen(parent: Node, handlers: ScreenHandlers, boot: BootStatus): Node {
+  const page = shell(parent, '主城', '页面栈的根：ESC 不该把它关掉');
+
+  const who = uiLabel(boot.detail ? `已连接 · ${boot.detail}` : '已连接', {
+    fontSize: 18,
+    color: PALETTE.dim,
+    width: 760,
+  });
+  who.setPosition(0, 90, 0);
+  page.addChild(who);
 
   const codex = uiButton('图鉴（试跳转）', handlers.onOpenCodex, { width: 320, height: 72 });
-  codex.setPosition(0, 20, 0);
+  codex.setPosition(0, 10, 0);
   page.addChild(codex);
 
-  const note = uiLabel('战斗页尚未接入：T-34 才做战斗界面', { fontSize: 18, color: PALETTE.dim });
-  note.setPosition(0, -70, 0);
+  const note = uiLabel('战斗界面尚未接入（T-36）', { fontSize: 18, color: PALETTE.dim });
+  note.setPosition(0, -80, 0);
   page.addChild(note);
 
   return page;

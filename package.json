@@ -22,7 +22,8 @@
     "test:assistant": "vitest run apps/assistant-api --passWithNoTests",
     "content:build": "tsx tools/content-pipeline/src/cli.ts build content content/dist",
     "content:verify": "tsx tools/content-pipeline/src/cli.ts verify content",
-    "sim:battle": "node tools/simulator/dist/cli.js"
+    "sim:battle": "node tools/simulator/dist/cli.js",
+    "dev:api": "tsx apps/game-api/src/main.ts"
   },
   "devDependencies": {
     "@types/node": "22.10.2",

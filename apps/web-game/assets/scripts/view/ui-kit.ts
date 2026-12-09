@@ -25,6 +25,7 @@ export const PALETTE = {
   button: new Color(58, 50, 40, 255),
   buttonEdge: new Color(158, 132, 86, 255),
   accent: new Color(198, 156, 84, 255),
+  warn: new Color(206, 112, 84, 255),
 } as const;
 
 /** 建一个空的 UI 节点（layer 必须是 UI_2D，否则相机看不见） */

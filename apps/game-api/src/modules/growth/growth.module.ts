@@ -6,13 +6,14 @@ import { CONFIG_STORE } from '../../config/config.tokens';
 import { PRISMA } from '../../prisma/prisma.module';
 import { AccountModule } from '../account/account.module';
 import { WALLET_SERVICE } from '../account/account.tokens';
+import { WalletModule } from '../wallet/wallet.module';
 import type { WalletService } from '../wallet/wallet.service';
 import { GrowthController } from './growth.controller';
 import { GrowthService } from './growth.service';
 import { GROWTH_SERVICE } from './growth.tokens';
 
 @Module({
-  imports: [AccountModule],
+  imports: [AccountModule, WalletModule],
   controllers: [GrowthController],
   providers: [
     {

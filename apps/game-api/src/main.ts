@@ -3,6 +3,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 
 import { AppModule } from './app.module';
+import { corsMiddleware } from './common/cors.middleware';
 import { AllExceptionsFilter } from './common/exception.filter';
 import { sessionMiddleware } from './common/session.middleware';
 import { traceMiddleware } from './common/trace.middleware';
@@ -15,6 +16,8 @@ async function bootstrap(): Promise<void> {
     logger: ['error', 'warn'],
   });
 
+  // CORS 必须排在最前：预检请求不该经过 traceId / 会话解析
+  app.use(corsMiddleware);
   // 顺序有意义：先有 traceId，异常过滤器才能记到它
   app.use(traceMiddleware);
   app.use(sessionMiddleware);
