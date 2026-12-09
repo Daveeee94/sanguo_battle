@@ -8,9 +8,11 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { FlowController } from './flow-controller';
-import { PAGE_RULES, PageStack } from './page-stack';
-import { InputManager } from '../input/input-manager';
+// 测试放在 assets/ 之外：Creator 会把 assets 下所有 .ts 编进游戏包，
+// 而 .test.ts 依赖 vitest，混进去会直接炸掉 Web 构建。
+import { FlowController } from '../assets/scripts/flow/flow-controller';
+import { PAGE_RULES, PageStack } from '../assets/scripts/flow/page-stack';
+import { InputManager } from '../assets/scripts/input/input-manager';
 
 describe('T-33 · 页面栈', () => {
   it('Boot 起步，push 到主城', () => {

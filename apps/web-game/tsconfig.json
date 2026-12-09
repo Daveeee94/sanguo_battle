@@ -1,0 +1,29 @@
+{
+  // 与 Creator 默认生成的版本唯一区别：**不再 extends ./temp/tsconfig.cocos.json**。
+  //
+  // 原因：`temp/` 是编辑器打开工程时才生成的目录（已 gitignore），里面的
+  // tsconfig.cocos.json 还带有**本机绝对路径**。默认写法一旦遇到「没打开过编辑器的环境」，
+  // vite / tsconfck 解析这条 extends 会直接抛 Cannot find module，整套单测连收集都过不去。
+  //
+  // 现在把同样的 compilerOptions 平铺在这里，engine 类型仍指向 temp/declarations：
+  // 编辑器打开工程后这些声明文件会自动出现，IDE 的 cc 提示恢复正常；
+  // 没有 temp 时只是少一份提示，不报错，更不会阻断测试。
+  "compilerOptions": {
+    "target": "ES2015",
+    "module": "ES2015",
+    "moduleResolution": "node",
+    "strict": false,
+    "experimentalDecorators": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "types": [
+      "./temp/declarations/cc.custom-macro",
+      "./temp/declarations/jsb",
+      "./temp/declarations/cc",
+      "./temp/declarations/cc.env"
+    ]
+  },
+  "include": ["assets/**/*.ts"]
+}
