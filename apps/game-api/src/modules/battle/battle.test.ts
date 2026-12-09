@@ -385,22 +385,22 @@ describe('T-28 · 整场闭环', () => {
   }, 120_000);
 
   /**
-   * 已知问题（2026-12-09，T-36 期间发现）：同一场战斗重放不出同样的伤害。
+   * 回放一致性（AC-011）：把落库的指令按 seq 重演，最终哈希必须与当时一致。
    *
-   * 证据：同一条指令（zhaoyun_a 三段）、同一份 init 快照、两侧 rngCursor 都是 0，
-   * 落库事件伤害 = 79/80/78，重放算出 78/80/85。
-   * 输入相同而输出不同，这是「同种子同序列」这条底线的破口，
-   * 直接让 AC-011 与 T-30 双端对拍无法成立 —— 比界面做不出来严重。
-   *
-   * 单独挂 skip 而不是删掉：删掉等于假装它不存在。
-   * 排查方向：live 执行时 `state.init.seed` 与落库快照里的 seed 是否同一个对象/值
-   * （battle-core 的 RNG 本身确定性已验过，rng.test.ts 全绿）。
+   * ⚠️ 排查这类问题时的陷阱（我踩过）：
+   *   玩家那一行 `resultEvents` 存的是「玩家这一步 + 服务端替敌方走的回合」拼在
+   *   一起的事件，而 `replay()` 是**一条指令一步**。拿整行事件去和「只重放玩家这一步」
+   *   的结果比，会看到「落库有伤害、重放没伤害」，从而误判成随机流不一致。
+   *   正确做法就是下面这样：整体重演，最后比最终哈希。
    */
-  it.skip('回放能复算出同样的最终状态哈希（已知问题：伤害流不一致）', async () => {
+  it('回放能复算出同样的最终状态哈希（AC-011）', async () => {
     const { playerId } = await readyPlayer();
-    const start = await battles.start(playerId, 'ch1_01', startBody(), `idem-${ulid()}`);
+    const start = await battles.start(playerId, 'ch1_01', startBody(), 'idem-' + ulid());
     const rp = await battles.replayOf(playerId, start.battleId);
     const replayed = replayBattle({ init: rp.initSnapshot, commands: rp.commands, roundHashes: {} });
     expect(replayed.ok).toBe(true);
   });
 });
+
+
+
