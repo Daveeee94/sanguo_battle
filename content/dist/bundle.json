@@ -1,0 +1,506 @@
+{
+  "version": "cfg-2026-12-09.1",
+  "heroes": [
+    {
+      "id": "guanyu",
+      "name": "关羽",
+      "rarity": "SSR",
+      "faction": "shu",
+      "arm": "spear",
+      "role": "猛将",
+      "base": {
+        "force": 96,
+        "command": 92,
+        "intellect": 75,
+        "speed": 78,
+        "troops": 9800
+      },
+      "growth": {
+        "force": 3,
+        "command": 3,
+        "intellect": 2,
+        "speed": 2,
+        "troops": 180
+      },
+      "aptitude": {
+        "spear": "S",
+        "cavalry": "A",
+        "bow": "B",
+        "strategy": "C",
+        "siege": "C",
+        "exotic": "C"
+      },
+      "skillIds": [
+        "atk_basic",
+        "guanyu_a",
+        "guanyu_b"
+      ],
+      "bondIds": [
+        "taoyuan"
+      ],
+      "source": "常驻招募"
+    },
+    {
+      "id": "zhaoyun",
+      "name": "赵云",
+      "rarity": "SSR",
+      "faction": "shu",
+      "arm": "cavalry",
+      "role": "游骑",
+      "base": {
+        "force": 94,
+        "command": 88,
+        "intellect": 78,
+        "speed": 92,
+        "troops": 9400
+      },
+      "growth": {
+        "force": 3,
+        "command": 2,
+        "intellect": 2,
+        "speed": 3,
+        "troops": 170
+      },
+      "aptitude": {
+        "spear": "A",
+        "cavalry": "S",
+        "bow": "B",
+        "strategy": "C",
+        "siege": "C",
+        "exotic": "C"
+      },
+      "skillIds": [
+        "atk_basic",
+        "zhaoyun_a",
+        "zhaoyun_b"
+      ],
+      "bondIds": [],
+      "source": "主线第 4 章"
+    },
+    {
+      "id": "zhangfei",
+      "name": "张飞",
+      "rarity": "SR",
+      "faction": "shu",
+      "arm": "spear",
+      "role": "猛将",
+      "base": {
+        "force": 91,
+        "command": 95,
+        "intellect": 62,
+        "speed": 74,
+        "troops": 10100
+      },
+      "growth": {
+        "force": 3,
+        "command": 3,
+        "intellect": 1,
+        "speed": 2,
+        "troops": 190
+      },
+      "aptitude": {
+        "spear": "A",
+        "cavalry": "B",
+        "bow": "C",
+        "strategy": "C",
+        "siege": "C",
+        "exotic": "C"
+      },
+      "skillIds": [
+        "atk_basic",
+        "zhangfei_a",
+        "zhangfei_b"
+      ],
+      "bondIds": [
+        "taoyuan"
+      ],
+      "source": "主线第 2 章"
+    },
+    {
+      "id": "huatuo",
+      "name": "华佗",
+      "rarity": "SR",
+      "faction": "qun",
+      "arm": "exotic",
+      "role": "医者",
+      "base": {
+        "force": 42,
+        "command": 70,
+        "intellect": 88,
+        "speed": 80,
+        "troops": 6000
+      },
+      "growth": {
+        "force": 1,
+        "command": 2,
+        "intellect": 3,
+        "speed": 2,
+        "troops": 120
+      },
+      "aptitude": {
+        "spear": "C",
+        "cavalry": "C",
+        "bow": "C",
+        "strategy": "A",
+        "siege": "B",
+        "exotic": "S"
+      },
+      "skillIds": [
+        "atk_basic",
+        "huatuo_a",
+        "huatuo_a"
+      ],
+      "bondIds": [],
+      "source": "活动"
+    }
+  ],
+  "skills": [
+    {
+      "id": "atk_basic",
+      "name": "普攻",
+      "kind": "physical",
+      "target": "active",
+      "moraleCost": 0,
+      "maxUses": 0,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 10000,
+          "hits": 1
+        }
+      ]
+    },
+    {
+      "id": "guanyu_a",
+      "name": "青龙偃月",
+      "kind": "physical",
+      "target": "active",
+      "moraleCost": 1,
+      "maxUses": 2,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 18000,
+          "hits": 1
+        },
+        {
+          "type": "status",
+          "statusId": "stun",
+          "chance": 5000,
+          "duration": 1,
+          "stacks": 1
+        }
+      ]
+    },
+    {
+      "id": "guanyu_b",
+      "name": "武圣",
+      "kind": "physical",
+      "target": "active",
+      "moraleCost": 2,
+      "maxUses": 1,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 22000,
+          "hits": 1
+        }
+      ]
+    },
+    {
+      "id": "zhaoyun_a",
+      "name": "七进七出",
+      "kind": "physical",
+      "target": "active",
+      "moraleCost": 1,
+      "maxUses": 2,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 13500,
+          "hits": 3
+        }
+      ]
+    },
+    {
+      "id": "zhaoyun_b",
+      "name": "龙胆",
+      "kind": "buff",
+      "target": "self",
+      "moraleCost": 2,
+      "maxUses": 1,
+      "effects": [
+        {
+          "type": "morale_delta",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "zhangfei_a",
+      "name": "当阳桥喝",
+      "kind": "buff",
+      "target": "all_enemy",
+      "moraleCost": 1,
+      "maxUses": 1,
+      "effects": [
+        {
+          "type": "status",
+          "statusId": "taunt",
+          "chance": 9500,
+          "duration": 1,
+          "stacks": 1
+        }
+      ]
+    },
+    {
+      "id": "zhangfei_b",
+      "name": "燕人咆哮",
+      "kind": "physical",
+      "target": "all_enemy",
+      "moraleCost": 2,
+      "maxUses": 1,
+      "effects": [
+        {
+          "type": "damage",
+          "power": 9000,
+          "hits": 1
+        }
+      ]
+    },
+    {
+      "id": "huatuo_a",
+      "name": "青囊",
+      "kind": "heal",
+      "target": "all_ally",
+      "moraleCost": 1,
+      "maxUses": 2,
+      "effects": [
+        {
+          "type": "heal",
+          "power": 2500
+        }
+      ]
+    }
+  ],
+  "statuses": [
+    {
+      "id": "burn",
+      "name": "灼烧",
+      "kind": "dot",
+      "duration": 3,
+      "maxStacks": 1,
+      "dotBase": "caster_force",
+      "dotPct": 800
+    },
+    {
+      "id": "poison",
+      "name": "中毒",
+      "kind": "dot",
+      "duration": 3,
+      "maxStacks": 1,
+      "dotBase": "target_max_troops",
+      "dotPct": 500
+    },
+    {
+      "id": "bleed",
+      "name": "流血",
+      "kind": "dot",
+      "duration": 2,
+      "maxStacks": 3,
+      "dotBase": "target_max_troops",
+      "dotPct": 300
+    },
+    {
+      "id": "stun",
+      "name": "震慑",
+      "kind": "control",
+      "duration": 1,
+      "maxStacks": 1
+    },
+    {
+      "id": "taunt",
+      "name": "嘲讽",
+      "kind": "control",
+      "duration": 2,
+      "maxStacks": 1
+    }
+  ],
+  "stages": [
+    {
+      "id": "ch1_01",
+      "chapterId": "ch1",
+      "regionId": "sili",
+      "name": "黄巾初阵",
+      "order": 1,
+      "kind": "story",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "heroTemplateId": "zhangfei",
+              "level": 5
+            }
+          ]
+        }
+      ],
+      "staminaCost": 6,
+      "recommendedPower": 1200,
+      "unlockAfter": [],
+      "firstClearRewards": [
+        {
+          "assetId": "gold",
+          "min": 500,
+          "max": 500,
+          "chance": 10000
+        }
+      ],
+      "drops": [
+        {
+          "assetId": "gold",
+          "min": 80,
+          "max": 120,
+          "chance": 10000
+        }
+      ]
+    },
+    {
+      "id": "ch1_02",
+      "chapterId": "ch1",
+      "regionId": "sili",
+      "name": "长社夜袭",
+      "order": 2,
+      "kind": "story",
+      "waves": [
+        {
+          "enemies": [
+            {
+              "heroTemplateId": "zhangfei",
+              "level": 6
+            }
+          ]
+        },
+        {
+          "enemies": [
+            {
+              "heroTemplateId": "zhaoyun",
+              "level": 7
+            }
+          ]
+        }
+      ],
+      "staminaCost": 6,
+      "recommendedPower": 1600,
+      "unlockAfter": [
+        "ch1_01"
+      ],
+      "firstClearRewards": [
+        {
+          "assetId": "recruit_ticket",
+          "min": 1,
+          "max": 1,
+          "chance": 10000
+        }
+      ],
+      "drops": [
+        {
+          "assetId": "gold",
+          "min": 100,
+          "max": 150,
+          "chance": 10000
+        }
+      ]
+    }
+  ],
+  "bonds": [
+    {
+      "id": "taoyuan",
+      "name": "桃园结义",
+      "memberHeroIds": [
+        "guanyu",
+        "zhangfei"
+      ],
+      "bonusText": "全队兵力 +8%"
+    }
+  ],
+  "pools": [
+    {
+      "id": "standard",
+      "name": "招贤馆",
+      "costAssetId": "recruit_ticket",
+      "costPerPull": 1,
+      "rates": [
+        {
+          "rarity": "R",
+          "rate": 6000
+        },
+        {
+          "rarity": "SR",
+          "rate": 3000
+        },
+        {
+          "rarity": "SSR",
+          "rate": 1000
+        }
+      ],
+      "pityThreshold": 60,
+      "pityGroupId": "standard",
+      "heroIds": [
+        "guanyu",
+        "zhaoyun",
+        "zhangfei",
+        "huatuo"
+      ]
+    }
+  ],
+  "counterMatrix": {
+    "spear": {
+      "spear": 1,
+      "cavalry": 1.5,
+      "bow": 0.7,
+      "strategy": 1,
+      "siege": 1,
+      "exotic": 1
+    },
+    "cavalry": {
+      "spear": 0.7,
+      "cavalry": 1,
+      "bow": 1.5,
+      "strategy": 1,
+      "siege": 1.2,
+      "exotic": 1
+    },
+    "bow": {
+      "spear": 1.5,
+      "cavalry": 0.7,
+      "bow": 1,
+      "strategy": 1,
+      "siege": 1,
+      "exotic": 1.2
+    },
+    "strategy": {
+      "spear": 1,
+      "cavalry": 1,
+      "bow": 1,
+      "strategy": 1,
+      "siege": 1.5,
+      "exotic": 0.8
+    },
+    "siege": {
+      "spear": 1.2,
+      "cavalry": 0.8,
+      "bow": 1,
+      "strategy": 0.7,
+      "siege": 1,
+      "exotic": 1
+    },
+    "exotic": {
+      "spear": 1,
+      "cavalry": 1,
+      "bow": 0.8,
+      "strategy": 1.4,
+      "siege": 1,
+      "exotic": 1
+    }
+  }
+}

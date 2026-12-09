@@ -1,0 +1,154 @@
+[
+  {
+    "id": "guanyu",
+    "name": "关羽",
+    "rarity": "SSR",
+    "faction": "shu",
+    "arm": "spear",
+    "role": "猛将",
+    "base": {
+      "force": 96,
+      "command": 92,
+      "intellect": 75,
+      "speed": 78,
+      "troops": 9800
+    },
+    "growth": {
+      "force": 3,
+      "command": 3,
+      "intellect": 2,
+      "speed": 2,
+      "troops": 180
+    },
+    "aptitude": {
+      "spear": "S",
+      "cavalry": "A",
+      "bow": "B",
+      "strategy": "C",
+      "siege": "C",
+      "exotic": "C"
+    },
+    "skillIds": [
+      "atk_basic",
+      "guanyu_a",
+      "guanyu_b"
+    ],
+    "bondIds": [
+      "taoyuan"
+    ],
+    "source": "常驻招募"
+  },
+  {
+    "id": "zhaoyun",
+    "name": "赵云",
+    "rarity": "SSR",
+    "faction": "shu",
+    "arm": "cavalry",
+    "role": "游骑",
+    "base": {
+      "force": 94,
+      "command": 88,
+      "intellect": 78,
+      "speed": 92,
+      "troops": 9400
+    },
+    "growth": {
+      "force": 3,
+      "command": 2,
+      "intellect": 2,
+      "speed": 3,
+      "troops": 170
+    },
+    "aptitude": {
+      "spear": "A",
+      "cavalry": "S",
+      "bow": "B",
+      "strategy": "C",
+      "siege": "C",
+      "exotic": "C"
+    },
+    "skillIds": [
+      "atk_basic",
+      "zhaoyun_a",
+      "zhaoyun_b"
+    ],
+    "bondIds": [],
+    "source": "主线第 4 章"
+  },
+  {
+    "id": "zhangfei",
+    "name": "张飞",
+    "rarity": "SR",
+    "faction": "shu",
+    "arm": "spear",
+    "role": "猛将",
+    "base": {
+      "force": 91,
+      "command": 95,
+      "intellect": 62,
+      "speed": 74,
+      "troops": 10100
+    },
+    "growth": {
+      "force": 3,
+      "command": 3,
+      "intellect": 1,
+      "speed": 2,
+      "troops": 190
+    },
+    "aptitude": {
+      "spear": "A",
+      "cavalry": "B",
+      "bow": "C",
+      "strategy": "C",
+      "siege": "C",
+      "exotic": "C"
+    },
+    "skillIds": [
+      "atk_basic",
+      "zhangfei_a",
+      "zhangfei_b"
+    ],
+    "bondIds": [
+      "taoyuan"
+    ],
+    "source": "主线第 2 章"
+  },
+  {
+    "id": "huatuo",
+    "name": "华佗",
+    "rarity": "SR",
+    "faction": "qun",
+    "arm": "exotic",
+    "role": "医者",
+    "base": {
+      "force": 42,
+      "command": 70,
+      "intellect": 88,
+      "speed": 80,
+      "troops": 6000
+    },
+    "growth": {
+      "force": 1,
+      "command": 2,
+      "intellect": 3,
+      "speed": 2,
+      "troops": 120
+    },
+    "aptitude": {
+      "spear": "C",
+      "cavalry": "C",
+      "bow": "C",
+      "strategy": "A",
+      "siege": "B",
+      "exotic": "S"
+    },
+    "skillIds": [
+      "atk_basic",
+      "huatuo_a",
+      "huatuo_a"
+    ],
+    "bondIds": [],
+    "source": "活动"
+  }
+]

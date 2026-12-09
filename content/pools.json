@@ -1,0 +1,30 @@
+[
+  {
+    "id": "standard",
+    "name": "招贤馆",
+    "costAssetId": "recruit_ticket",
+    "costPerPull": 1,
+    "rates": [
+      {
+        "rarity": "R",
+        "rate": 6000
+      },
+      {
+        "rarity": "SR",
+        "rate": 3000
+      },
+      {
+        "rarity": "SSR",
+        "rate": 1000
+      }
+    ],
+    "pityThreshold": 60,
+    "pityGroupId": "standard",
+    "heroIds": [
+      "guanyu",
+      "zhaoyun",
+      "zhangfei",
+      "huatuo"
+    ]
+  }
+]

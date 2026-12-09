@@ -1,0 +1,123 @@
+[
+  {
+    "id": "atk_basic",
+    "name": "普攻",
+    "kind": "physical",
+    "target": "active",
+    "moraleCost": 0,
+    "maxUses": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 10000
+      }
+    ]
+  },
+  {
+    "id": "guanyu_a",
+    "name": "青龙偃月",
+    "kind": "physical",
+    "target": "active",
+    "moraleCost": 1,
+    "maxUses": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 18000
+      },
+      {
+        "type": "status",
+        "statusId": "stun",
+        "chance": 5000,
+        "duration": 1
+      }
+    ]
+  },
+  {
+    "id": "guanyu_b",
+    "name": "武圣",
+    "kind": "physical",
+    "target": "active",
+    "moraleCost": 2,
+    "maxUses": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 22000
+      }
+    ]
+  },
+  {
+    "id": "zhaoyun_a",
+    "name": "七进七出",
+    "kind": "physical",
+    "target": "active",
+    "moraleCost": 1,
+    "maxUses": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 13500,
+        "hits": 3
+      }
+    ]
+  },
+  {
+    "id": "zhaoyun_b",
+    "name": "龙胆",
+    "kind": "buff",
+    "target": "self",
+    "moraleCost": 2,
+    "maxUses": 1,
+    "effects": [
+      {
+        "type": "morale_delta",
+        "amount": 2
+      }
+    ]
+  },
+  {
+    "id": "zhangfei_a",
+    "name": "当阳桥喝",
+    "kind": "buff",
+    "target": "all_enemy",
+    "moraleCost": 1,
+    "maxUses": 1,
+    "effects": [
+      {
+        "type": "status",
+        "statusId": "taunt",
+        "chance": 9500,
+        "duration": 1
+      }
+    ]
+  },
+  {
+    "id": "zhangfei_b",
+    "name": "燕人咆哮",
+    "kind": "physical",
+    "target": "all_enemy",
+    "moraleCost": 2,
+    "maxUses": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 9000
+      }
+    ]
+  },
+  {
+    "id": "huatuo_a",
+    "name": "青囊",
+    "kind": "heal",
+    "target": "all_ally",
+    "moraleCost": 1,
+    "maxUses": 2,
+    "effects": [
+      {
+        "type": "heal",
+        "power": 2500
+      }
+    ]
+  }
+]

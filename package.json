@@ -20,14 +20,15 @@
     "test:api": "vitest run apps/game-api --passWithNoTests",
     "test:battle": "vitest run packages/battle-core --passWithNoTests",
     "test:assistant": "vitest run apps/assistant-api --passWithNoTests",
-    "content:build": "node tools/content-pipeline/dist/cli.js build",
-    "content:verify": "node tools/content-pipeline/dist/cli.js verify",
+    "content:build": "tsx tools/content-pipeline/src/cli.ts build content content/dist",
+    "content:verify": "tsx tools/content-pipeline/src/cli.ts verify content",
     "sim:battle": "node tools/simulator/dist/cli.js"
   },
   "devDependencies": {
-    "typescript": "5.4.5",
     "@types/node": "22.10.2",
     "eslint": "9.17.0",
+    "tsx": "^4.19.2",
+    "typescript": "5.4.5",
     "typescript-eslint": "8.18.1",
     "vitest": "2.1.8"
   }

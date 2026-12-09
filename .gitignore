@@ -43,6 +43,9 @@ build/
 docker/volumes/
 uploads/
 
+# 配置打包产物入库：它是带 contentVersion 的发布物，测试与回放都要能复现
+!content/dist/
+
 # ===== 备份与临时 =====
 _backup/
 *.bak

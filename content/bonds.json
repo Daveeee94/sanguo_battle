@@ -1,0 +1,11 @@
+[
+  {
+    "id": "taoyuan",
+    "name": "桃园结义",
+    "memberHeroIds": [
+      "guanyu",
+      "zhangfei"
+    ],
+    "bonusText": "全队兵力 +8%"
+  }
+]

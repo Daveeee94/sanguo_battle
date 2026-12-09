@@ -1,0 +1,86 @@
+[
+  {
+    "id": "ch1_01",
+    "chapterId": "ch1",
+    "regionId": "sili",
+    "name": "黄巾初阵",
+    "order": 1,
+    "kind": "story",
+    "waves": [
+      {
+        "enemies": [
+          {
+            "heroTemplateId": "zhangfei",
+            "level": 5
+          }
+        ]
+      }
+    ],
+    "staminaCost": 6,
+    "recommendedPower": 1200,
+    "unlockAfter": [],
+    "firstClearRewards": [
+      {
+        "assetId": "gold",
+        "min": 500,
+        "max": 500,
+        "chance": 10000
+      }
+    ],
+    "drops": [
+      {
+        "assetId": "gold",
+        "min": 80,
+        "max": 120,
+        "chance": 10000
+      }
+    ]
+  },
+  {
+    "id": "ch1_02",
+    "chapterId": "ch1",
+    "regionId": "sili",
+    "name": "长社夜袭",
+    "order": 2,
+    "kind": "story",
+    "waves": [
+      {
+        "enemies": [
+          {
+            "heroTemplateId": "zhangfei",
+            "level": 6
+          }
+        ]
+      },
+      {
+        "enemies": [
+          {
+            "heroTemplateId": "zhaoyun",
+            "level": 7
+          }
+        ]
+      }
+    ],
+    "staminaCost": 6,
+    "recommendedPower": 1600,
+    "unlockAfter": [
+      "ch1_01"
+    ],
+    "firstClearRewards": [
+      {
+        "assetId": "recruit_ticket",
+        "min": 1,
+        "max": 1,
+        "chance": 10000
+      }
+    ],
+    "drops": [
+      {
+        "assetId": "gold",
+        "min": 100,
+        "max": 150,
+        "chance": 10000
+      }
+    ]
+  }
+]

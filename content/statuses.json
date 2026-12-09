@@ -1,0 +1,43 @@
+[
+  {
+    "id": "burn",
+    "name": "灼烧",
+    "kind": "dot",
+    "duration": 3,
+    "maxStacks": 1,
+    "dotBase": "caster_force",
+    "dotPct": 800
+  },
+  {
+    "id": "poison",
+    "name": "中毒",
+    "kind": "dot",
+    "duration": 3,
+    "maxStacks": 1,
+    "dotBase": "target_max_troops",
+    "dotPct": 500
+  },
+  {
+    "id": "bleed",
+    "name": "流血",
+    "kind": "dot",
+    "duration": 2,
+    "maxStacks": 3,
+    "dotBase": "target_max_troops",
+    "dotPct": 300
+  },
+  {
+    "id": "stun",
+    "name": "震慑",
+    "kind": "control",
+    "duration": 1,
+    "maxStacks": 1
+  },
+  {
+    "id": "taunt",
+    "name": "嘲讽",
+    "kind": "control",
+    "duration": 2,
+    "maxStacks": 1
+  }
+]

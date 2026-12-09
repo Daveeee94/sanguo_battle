@@ -1,0 +1,46 @@
+{
+  "contentVersion": "cfg-2026-12-09.1",
+  "builtAt": "2026-12-09T07:11:06.392Z",
+  "files": [
+    {
+      "path": "heroes.json",
+      "sha256": "bf92b459361d5489ea4e249d217d7aee30b118f88706e4665684cdff0c3b0a69",
+      "bytes": 2680
+    },
+    {
+      "path": "skills.json",
+      "sha256": "3175db99a76b9d44e6c614aa2ac95b28685fbc0210f09e22198e12137ee18c57",
+      "bytes": 2039
+    },
+    {
+      "path": "statuses.json",
+      "sha256": "0480e83719ed1553548b6f4afba3d9007fa7a02e5513b2388388128dd1368b93",
+      "bytes": 705
+    },
+    {
+      "path": "stages.json",
+      "sha256": "a692c7ab916a374d3ad458ffabe39e8d4ce36bb34581b1bbddd207b569d2e287",
+      "bytes": 1452
+    },
+    {
+      "path": "bonds.json",
+      "sha256": "4f01712ce0b55bfc1f6abab497609eb118a2853bfe943ed2f6367289dd90d273",
+      "bytes": 160
+    },
+    {
+      "path": "pools.json",
+      "sha256": "2776e4a65e3c4cf8045f6f4d07fb85fb3149232242ec6d713627848b88c66c22",
+      "bytes": 470
+    },
+    {
+      "path": "counter-matrix.json",
+      "sha256": "3ff1efc723dfbd7b5339dad0b8a179ba6d2c41b28500b279ee5785f91a75f2db",
+      "bytes": 781
+    },
+    {
+      "path": "bundle.json",
+      "sha256": "aaddc723721e52720af6ed0adb0b87b0dd2cf1123dad55350c2bdd6eae7047e4",
+      "bytes": 9488
+    }
+  ]
+}

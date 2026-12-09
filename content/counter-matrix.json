@@ -1,0 +1,50 @@
+{
+  "spear": {
+    "spear": 1.0,
+    "cavalry": 1.5,
+    "bow": 0.7,
+    "strategy": 1.0,
+    "siege": 1.0,
+    "exotic": 1.0
+  },
+  "cavalry": {
+    "spear": 0.7,
+    "cavalry": 1.0,
+    "bow": 1.5,
+    "strategy": 1.0,
+    "siege": 1.2,
+    "exotic": 1.0
+  },
+  "bow": {
+    "spear": 1.5,
+    "cavalry": 0.7,
+    "bow": 1.0,
+    "strategy": 1.0,
+    "siege": 1.0,
+    "exotic": 1.2
+  },
+  "strategy": {
+    "spear": 1.0,
+    "cavalry": 1.0,
+    "bow": 1.0,
+    "strategy": 1.0,
+    "siege": 1.5,
+    "exotic": 0.8
+  },
+  "siege": {
+    "spear": 1.2,
+    "cavalry": 0.8,
+    "bow": 1.0,
+    "strategy": 0.7,
+    "siege": 1.0,
+    "exotic": 1.0
+  },
+  "exotic": {
+    "spear": 1.0,
+    "cavalry": 1.0,
+    "bow": 0.8,
+    "strategy": 1.4,
+    "siege": 1.0,
+    "exotic": 1.0
+  }
+}
