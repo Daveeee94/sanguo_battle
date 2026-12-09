@@ -40,6 +40,14 @@ const { ccclass } = _decorator;
 const DEMO_STAGE_ID = 'ch1_01';
 const FORMATION_INDEX = 0;
 const SQUAD_SIZE = 6;
+/**
+ * 未结束的战斗 id。
+ *
+ * 存在本地而不是内存里，是为了「刷一下页面还能回战场」：
+ * 战斗一旦开打，军令已经扣了，客户端却回不去的话，玩家就得到一场
+ * **僵尸战斗**——服务端那场还活着，他永远打不完，也再也进不去。
+ */
+const KEY_PENDING_BATTLE = 'pendingBattleId';
 
 @ccclass('Bootstrap')
 export class Bootstrap extends Component {
@@ -132,6 +140,8 @@ export class Bootstrap extends Component {
       await this.refreshArmy().catch((e: unknown) => {
         this.army = { ready: false, busy: false, label: `队伍状态读取失败：${String(e)}` };
       });
+
+      await this.resumePendingBattle();
     } catch (e) {
       const error = e instanceof ApiError ? e : null;
       this.boot = {
@@ -146,8 +156,7 @@ export class Bootstrap extends Component {
     this.render();
   }
 
-  /** 读编队与武将，决定主城给「整军」还是「出征」 */
-  private async refreshArmy(): Promise<void> {
+  /** 读编队与武将，决定主城给「整军」还是「出征」 */  private async refreshArmy(): Promise<void> {
     const ports = this.ports;
     if (!ports) return;
     const [heroes, formation] = await Promise.all([ports.api.heroes(), ports.api.formation(FORMATION_INDEX)]);
@@ -165,6 +174,41 @@ export class Bootstrap extends Component {
             : `上阵 ${filled}/${SQUAD_SIZE} 人：先整军补齐`,
       ...(heroes.total > 0 && filled < SQUAD_SIZE ? { detail: `名下武将 ${heroes.total} 名` } : {}),
     };
+  }
+
+  // ---------------------------------------------------------------- 断线恢复
+
+  /**
+   * 有未打完的战斗就回到战场。
+   *
+   * 为什么必须有：战斗一开打军令就扣了，玩家刷新页面/换设备回来如果只能回主城，
+   * 那场战斗就永远打不完——服务端一直 active，客户端却再也进不去。
+   * 这里用 `GET /v1/battles/{id}`（T-28 就做好了，之前一直是死代码）把它接上。
+   *
+   * 已结束的战斗要清掉本地键：否则每次启动都会白跑一次请求。
+   */
+  private async resumePendingBattle(): Promise<void> {
+    const ports = this.ports;
+    if (!ports) return;
+
+    const battleId = ports.store.get(KEY_PENDING_BATTLE);
+    if (!battleId) return;
+
+    try {
+      const res = await ports.api.resumeBattle(battleId, 0);
+      if (res.status !== 'active') {
+        ports.store.remove(KEY_PENDING_BATTLE);
+        return;
+      }
+      this.session = new BattleSession({ newCommandId: () => newClientId('cmd') });
+      this.session.applyResume(res);
+      this.flow?.toRoot('battle');
+      console.info(`[battle] 恢复未完成的战斗 ${battleId} v${res.version}`);
+    } catch (e) {
+      // 战斗不存在/已过期：清掉键，让玩家正常出征，不要卡在错误上
+      ports.store.remove(KEY_PENDING_BATTLE);
+      console.warn(`[battle] 恢复失败，已清理本地记录：${String(e)}`);
+    }
   }
 
   // ---------------------------------------------------------------- 主城动作
@@ -226,6 +270,9 @@ export class Bootstrap extends Component {
       console.info(`[army] 整军完成 招募=${recruited} 上阵=${slots.filter(Boolean).length}`);
     } catch (e) {
       const error = e instanceof ApiError ? e : null;
+      // 先把真实队伍状态读回来，否则界面会一直停在「正在整军…」——
+      // 玩家看到的是「点了没反应」，实际上是失败了但没人告诉他。
+      await this.refreshArmy().catch(() => undefined);
       this.army = {
         ...this.army,
         busy: false,
@@ -260,6 +307,8 @@ export class Bootstrap extends Component {
       );
       this.session = new BattleSession({ newCommandId: () => newClientId('cmd') });
       this.session.start(res);
+      // 落本地：刷新页面也能回到这场仗，而不是把它变成僵尸战斗
+      ports.store.set(KEY_PENDING_BATTLE, res.battleId);
       this.battlePending = null;
       // 成功之后才清键：失败时保留，重试才能命中同一场
       this.sortieKey = null;
@@ -350,6 +399,7 @@ export class Bootstrap extends Component {
   private leaveBattle(): void {
     this.session = null;
     this.battlePending = null;
+    this.ports?.store.remove(KEY_PENDING_BATTLE);
     this.flow?.toRoot('main_city');
     void this.refreshArmy()
       .then(() => this.render())

@@ -11,14 +11,14 @@
       "command": 92,
       "intellect": 75,
       "speed": 78,
-      "troops": 1960
+      "troops": 382
     },
     "growth": {
       "force": 3,
       "command": 3,
       "intellect": 2,
       "speed": 2,
-      "troops": 36
+      "troops": 8
     },
     "aptitude": {
       "spear": "S",
@@ -50,14 +50,14 @@
       "command": 88,
       "intellect": 78,
       "speed": 92,
-      "troops": 1880
+      "troops": 366
     },
     "growth": {
       "force": 3,
       "command": 2,
       "intellect": 2,
       "speed": 3,
-      "troops": 34
+      "troops": 6
     },
     "aptitude": {
       "spear": "A",
@@ -87,14 +87,14 @@
       "command": 95,
       "intellect": 62,
       "speed": 74,
-      "troops": 2020
+      "troops": 394
     },
     "growth": {
       "force": 3,
       "command": 3,
       "intellect": 1,
       "speed": 2,
-      "troops": 38
+      "troops": 8
     },
     "aptitude": {
       "spear": "A",
@@ -126,14 +126,14 @@
       "command": 70,
       "intellect": 88,
       "speed": 80,
-      "troops": 1200
+      "troops": 234
     },
     "growth": {
       "force": 1,
       "command": 2,
       "intellect": 3,
       "speed": 2,
-      "troops": 24
+      "troops": 4
     },
     "aptitude": {
       "spear": "C",
@@ -163,14 +163,14 @@
       "command": 85,
       "intellect": 70,
       "speed": 90,
-      "troops": 1900
+      "troops": 370
     },
     "growth": {
       "force": 3,
       "command": 2,
       "intellect": 2,
       "speed": 3,
-      "troops": 34
+      "troops": 6
     },
     "aptitude": {
       "spear": "B",
@@ -200,14 +200,14 @@
       "command": 80,
       "intellect": 72,
       "speed": 76,
-      "troops": 1800
+      "troops": 351
     },
     "growth": {
       "force": 3,
       "command": 2,
       "intellect": 2,
       "speed": 2,
-      "troops": 32
+      "troops": 6
     },
     "aptitude": {
       "spear": "C",
@@ -239,14 +239,14 @@
       "command": 68,
       "intellect": 55,
       "speed": 66,
-      "troops": 1440
+      "troops": 280
     },
     "growth": {
       "force": 2,
       "command": 2,
       "intellect": 1,
       "speed": 2,
-      "troops": 26
+      "troops": 4
     },
     "aptitude": {
       "spear": "A",
@@ -276,14 +276,14 @@
       "command": 74,
       "intellect": 48,
       "speed": 60,
-      "troops": 1520
+      "troops": 297
     },
     "growth": {
       "force": 2,
       "command": 2,
       "intellect": 1,
       "speed": 1,
-      "troops": 28
+      "troops": 6
     },
     "aptitude": {
       "spear": "B",

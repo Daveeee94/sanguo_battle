@@ -358,16 +358,52 @@ describe('T-24 · turn（合法动作与回合循环）', () => {
     }
   });
 
-  it('单体技能锁对方活跃位；「后排」技能打候补队首', () => {
+  /**
+   * ADR-034：场上只有一个人，所以**所有作用域都收敛到活跃位**。
+   *
+   * 这条用例原来是「单体锁活跃位、后排技能打候补队首、群体技能打 6 个」，
+   * 那种语义属于 6v6 团战，和「背包 6 人、场上单挑」是两套玩法。
+   */
+  it('所有作用域都收敛到活跃位（1v1 单挑，候补席不挨打）', () => {
     const state = initBattle(fullInit());
     const actor = nextActor(state)!;
     const active = activeUnitOf(state, 'enemy')!;
-    const backRow = benchOf(state, 'enemy')[0]!;
+    const activeAlly = activeUnitOf(state, 'ally')!;
 
-    expect(resolveTargets(state, actor, SKILLS.guanyu_a!)).toEqual([{ side: 'enemy', slot: active.slot }]);
-    expect(resolveTargets(state, actor, SKILLS.huangzhong_a!)).toEqual([{ side: 'enemy', slot: backRow.slot }]);
-    expect(resolveTargets(state, actor, SKILLS.zhangfei_b!).map((t) => t.slot)).toEqual([0, 1, 2, 3, 4, 5]);
-    expect(resolveTargets(state, actor, SKILLS.huatuo_a!).every((t) => t.side === 'ally')).toBe(true);
+    // 单体 / 后排 / 群体：三个都只指向对方活跃位
+    for (const skill of [SKILLS.guanyu_a!, SKILLS.huangzhong_a!, SKILLS.zhangfei_b!]) {
+      expect(resolveTargets(state, actor, skill)).toEqual([{ side: 'enemy', slot: active.slot }]);
+    }
+    // 友方群体技能只指向我方活跃位
+    expect(resolveTargets(state, actor, SKILLS.huatuo_a!)).toEqual([{ side: 'ally', slot: activeAlly.slot }]);
+  });
+
+  it('群体技能不会波及候补席：候补兵力一分不掉', () => {
+    const state = initBattle(fullInit());
+    // 把会群体技的张飞直接推到队首（行动值改小即可），并给足士气
+    const zf = state.units.find((u) => u.side === 'ally' && u.skillUsesLeft['zhangfei_b'] !== undefined)!;
+    zf.actionValue = -1;
+    zf.morale = 5;
+    state.activeSlot.ally = zf.slot;
+
+    const actor = nextActor(state)!;
+    expect(actor.slot).toBe(zf.slot);
+
+    const benchBefore = benchOf(state, 'enemy').map((u) => u.troops);
+    const activeBefore = activeUnitOf(state, 'enemy')!.troops;
+
+    const res = step(state, {
+      commandId: 'ao-1',
+      expectedVersion: state.version,
+      actorSlot: actor.slot,
+      action: 'skill',
+      skillId: 'zhangfei_b',
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+
+    expect(benchOf(res.state, 'enemy').map((u) => u.troops)).toEqual(benchBefore);
+    expect(activeUnitOf(res.state, 'enemy')!.troops).toBeLessThan(activeBefore);
   });
 
   it('换将消耗本方行动，被换上者本回合不再行动，但保留自身条位（ADR-025）', () => {

@@ -13,7 +13,7 @@
  *   - 全体    = 含候补的全员
  */
 
-import { activeUnitOf, barOrder, benchOf, initOf, nextActor } from './init';
+import { activeUnitOf, benchOf, initOf, nextActor } from './init';
 import { BASIC_ATTACK } from './rules';
 import { taunterOf } from './status';
 import type {
@@ -76,45 +76,31 @@ export function resolveTargets(state: BattleState, actor: UnitState, def: SkillD
   return out;
 }
 
+/**
+ * 按作用域解析目标。
+ *
+ * **ADR-034：场上永远只有活跃位那一个人。**
+ * 所以 `adjacent` / `back_row` / `all_enemy` / `all_ally` 这些作用域全部收敛到
+ * 「对方的活跃位 / 我方的活跃位」——不是偷懒，而是这些词在 1v1 里没有指称对象：
+ * 没有相邻的人、没有后排、没有第二个可打的人。
+ *
+ * 之前它们是**真的按全体解析**，结果开局一击就把对面 6 个人全打掉一截血
+ * （截图里敌方 6 个都在掉血），观感变成「6v6 团战」，与「背包 6 人、场上单挑」
+ * 的设定完全相反。
+ *
+ * 代价：群体技能退化为单体。它们的 `power` 本来就是按「打多个」配低的，
+ * 现在会偏弱 —— 这是内容数值问题，记在 docs/00 的 D05 下，由数值核验统一调。
+ */
 function targetsOfScope(
   state: BattleState,
   actor: UnitState,
   def: SkillDef,
   want: Side,
 ): TargetRef[] {
-  switch (def.target) {
-    case 'self':
-      return [{ side: actor.side, slot: actor.slot }];
+  if (def.target === 'self') return [{ side: actor.side, slot: actor.slot }];
 
-    case 'active': {
-      const t = activeUnitOf(state, want);
-      return t ? [{ side: want, slot: t.slot }] : [];
-    }
-
-    case 'back_row': {
-      const t = benchOf(state, want)[0];
-      return t ? [{ side: want, slot: t.slot }] : [];
-    }
-
-    case 'adjacent': {
-      const order = barOrder(state);
-      const i = order.findIndex((u) => u.side === actor.side && u.slot === actor.slot);
-      if (i < 0) return [];
-      return [order[i - 1], order[i + 1]]
-        .filter((u): u is UnitState => Boolean(u) && u!.side === want)
-        .map((u) => ({ side: want, slot: u.slot }));
-    }
-
-    case 'all_enemy':
-    case 'all_ally':
-      return state.units
-        .filter((u) => u.alive && u.side === want)
-        .sort((a, b) => a.slot - b.slot)
-        .map((u) => ({ side: want, slot: u.slot }));
-
-    default:
-      return [];
-  }
+  const target = activeUnitOf(state, want);
+  return target ? [{ side: want, slot: target.slot }] : [];
 }
 
 /** 该单位本回合可选的技能（含觉醒），不含普攻与被动 */
